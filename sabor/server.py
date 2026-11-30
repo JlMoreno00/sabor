@@ -21,7 +21,7 @@ _registered = WeakKeyDictionary()
 # Contexts per registered server, so the runtime entrypoint can start side
 # effects (such as catalog warm-up) that registration itself must not trigger.
 _contexts = WeakKeyDictionary()
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 
 # mcp[cli]==1.26.0 defines a settings field whose forward reference
 # pydantic-settings cannot resolve, and every command printed the resulting
