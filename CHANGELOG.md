@@ -47,11 +47,11 @@
   optional Mealie food ID, quantity and base unit, optional expiry date, source, note,
   `updated_at`). With the SQLite store it lives in the same database, added by schema
   migration 5; with Mealie, whose API keeps no pantry quantities, in `<data dir>/pantry.db`;
-  Postgres has no pantry yet. Changes (`add`, `set`, `subtract`, `remove`) are validated as a
+  with Postgres, in the store's schema (see the Postgres entry above). Changes (`add`, `set`, `subtract`, `remove`) are validated as a
   whole, can be previewed without writing and apply in one transaction. Items of the same
   food merge only when their units share a dimension (`1 l` + `500 ml`); «1 paquete» is never
   turned into grams by guesswork, and subtracting never goes below zero (the shortfall is
-  reported). No MCP tools yet: they come in a later step.
+  reported).
 - **Receipt-line normalizer for the pantry** (#144): a supermarket receipt line drops its
   prices, keeps pack sizes, multipacks («6X125G»), weights («0,756 kg x 2,49 €/kg») and counts,
   expands common Spanish receipt abbreviations («ACEIT OLIV» → «aceite oliva») and ignores
@@ -64,8 +64,8 @@
   preview_digest=None)`. Writes preview first and return a `preview_digest`; the confirmed
   call must pass it, and a pantry that changed in between is rejected as `conflict`. The
   receipt preview lists normalized items, uncertain quantities and ignored non-food lines.
-  Registered with the SQLite or Mealie store; not with Postgres yet. The default tool
-  surface is unchanged (24 tools); with every toolset there are 56.
+  Registered with the SQLite, Mealie and Postgres stores. The default tool surface is
+  unchanged (24 tools); with every toolset there are 57 (`sync_pantry_on_hand` needs Mealie).
 - **`sabor-pantry` skill** (#144): a portable Agent Skill that tells the agent to offer the
   pantry flows proactively (fill it from a receipt it reads, record what was bought or used,
   answer what is at home, mention items expiring soon when planning), always previewing
