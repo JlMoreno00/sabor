@@ -34,6 +34,19 @@ class NutritionServiceTests(unittest.TestCase):
         self.assertFalse(first["cached"])
         self.assertTrue(second["cached"])
 
+    def test_retained_grams_change_the_cache_identity(self):
+        # CodeRabbit on #160: retainedGrams now survives a Mealie save (#150), so a corrected
+        # retention must be recalculated, not served from the cache.
+        self.recipe["recipeIngredient"][0]["retainedGrams"] = 40
+        first = self.service.calculate(self.recipe)
+        repeated = self.service.calculate(self.recipe)
+        self.recipe["recipeIngredient"][0]["retainedGrams"] = 80
+        changed = self.service.calculate(self.recipe)
+        self.assertTrue(first["ok"])
+        self.assertFalse(first["cached"])
+        self.assertTrue(repeated["cached"])
+        self.assertFalse(changed["cached"])
+
     def test_protected_publication_never_records_sidecar_history(self):
         request = Mock(return_value=Mock(status_code=200, text=""))
         self.service.publisher = MealiePublisher("http://mealie", {}, request=request)

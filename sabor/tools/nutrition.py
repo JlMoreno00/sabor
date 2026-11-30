@@ -185,6 +185,45 @@ def _build_nutrition_service(*, instance=False) -> Any:
     return _NUTRITION_SERVICE_INSTANCE
 
 
+# Mealie keeps only the fields of its RecipeIngredient model, so the consumption evidence
+# written by set_ingredient_retention would be dropped on save (#150). It is kept in the
+# recipe's extras too, by ingredient referenceId, and merged back when the recipe is read.
+_NUTRITION_EVIDENCE_EXTRA = "sabor_ingredient_evidence"
+_NUTRITION_EVIDENCE_FIELDS = ("absorbedGrams", "retainedFraction", "retainedGrams")
+
+
+def _nutrition_store_evidence(recipe: dict[str, Any]) -> dict[str, Any]:
+    """The recipe with its ingredients' consumption evidence copied into its extras."""
+    evidence = {
+        item["referenceId"]: {k: item[k] for k in _NUTRITION_EVIDENCE_FIELDS if item.get(k) is not None}
+        for item in recipe.get("recipeIngredient") or []
+        if isinstance(item, dict) and isinstance(item.get("referenceId"), str)
+        and any(item.get(k) is not None for k in _NUTRITION_EVIDENCE_FIELDS)
+    }
+    extras = {k: v for k, v in (recipe.get("extras") or {}).items() if k != _NUTRITION_EVIDENCE_EXTRA}
+    if evidence:
+        extras[_NUTRITION_EVIDENCE_EXTRA] = json.dumps(evidence, sort_keys=True)
+    return {**recipe, "extras": extras}
+
+
+def _nutrition_restore_evidence(recipe: dict[str, Any]) -> dict[str, Any]:
+    """Merge the evidence kept in extras back into ingredients that lack it."""
+    raw = (recipe.get("extras") or {}).get(_NUTRITION_EVIDENCE_EXTRA) if isinstance(recipe.get("extras"), dict) else None
+    try:
+        evidence = json.loads(raw) if isinstance(raw, str) else {}
+    except ValueError:
+        evidence = {}
+    if not isinstance(evidence, dict):
+        return recipe
+    for item in recipe.get("recipeIngredient") or []:
+        kept = evidence.get(item.get("referenceId")) if isinstance(item, dict) else None
+        if isinstance(kept, dict):
+            for key in _NUTRITION_EVIDENCE_FIELDS:
+                if key in kept and item.get(key) is None:
+                    item[key] = kept[key]
+    return recipe
+
+
 def _nutrition_fetch_recipe(slug: str) -> dict[str, Any]:
     response = requests.get(
         f"{config.MEALIE_BASE_URL}/api/recipes/{slug}", headers=mealie._mealie_headers(), timeout=30
@@ -196,7 +235,7 @@ def _nutrition_fetch_recipe(slug: str) -> dict[str, Any]:
     recipe = response.json()
     if not isinstance(recipe, dict):
         raise ValueError("Mealie recipe response is not an object")
-    return recipe
+    return _nutrition_restore_evidence(recipe)
 
 
 def _nutrition_readiness_assessment(recipe: dict[str, Any], *,
@@ -605,6 +644,13 @@ def nutrition_correct_recipe(slug: str, expected_revision: dict[str, str | None]
         "nutrition_recipe_readiness", {"slug": slug, "include_suggestions": True},
     )
     changed_roots = {path.strip("/").split("/")[0] for path in changed_paths}
+    if candidate is not None and "recipeIngredient" in changed_roots:
+        # Keep the ingredients' consumption evidence where Mealie preserves it (#150); the
+        # extras are sent only when that evidence changes.
+        stored = _nutrition_store_evidence(candidate)
+        if stored["extras"] != (candidate.get("extras") or {}):
+            candidate = stored
+            changed_roots.add("extras")
     patch_payload = {key: copy.deepcopy(candidate.get(key)) for key in changed_roots}
     rollback_payload = {key: copy.deepcopy(final.get(key)) for key in changed_roots}
 

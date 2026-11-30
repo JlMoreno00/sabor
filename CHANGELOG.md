@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Fixed
+- **Absorbed frying oil survives a Mealie save** (#150): Mealie keeps only the fields of its
+  ingredient model, so the `absorbedGrams`, `retainedFraction` and `retainedGrams` set by
+  `nutrition_correct_recipe` were dropped on save. The correction then failed its verification
+  and `nutrition_recipe_readiness` kept reporting `frying_consumption_missing`. They are now
+  also kept in the recipe's `extras` (`sabor_ingredient_evidence`, by ingredient
+  `referenceId`) and merged back when the recipe is read. An explicit 40 g for a four-serving
+  recipe counts once (10 g per serving); oil with unknown absorption still blocks publication.
+  `retainedGrams` is now part of the nutrition cache identity, so changing it recalculates.
+
 ### Changed
 - **`estimate_cost(exclude_pantry=True)` reads the Postgres pantry too** (#144 point 5): with
   the Postgres store, estimates now count the structured pantry as on SQLite and Mealie. That

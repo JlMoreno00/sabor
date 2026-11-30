@@ -49,6 +49,7 @@ def recipe_input_hash(recipe: dict[str, Any], overrides: dict[str, Any] | None =
             "non_consumed": item.get("nonConsumed"),
             "selected_alternative": item.get("selectedAlternative"),
             "retained_fraction": item.get("retainedFraction"),
+            "retained_grams": item.get("retainedGrams"),
             "absorbed_grams": item.get("absorbedGrams"),
             "frying_consumption": item.get("fryingConsumption"),
             "alternatives": item.get("alternatives") or item.get("alternativeFoods"),
