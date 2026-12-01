@@ -2,32 +2,7 @@
 
 ## [Unreleased]
 
-### Fixed
-- **Absorbed frying oil survives a Mealie save** (#150): Mealie keeps only the fields of its
-  ingredient model, so the `absorbedGrams`, `retainedFraction` and `retainedGrams` set by
-  `nutrition_correct_recipe` were dropped on save. The correction then failed its verification
-  and `nutrition_recipe_readiness` kept reporting `frying_consumption_missing`. They are now
-  also kept in the recipe's `extras` (`sabor_ingredient_evidence`, by ingredient
-  `referenceId`) and merged back when the recipe is read. An explicit 40 g for a four-serving
-  recipe counts once (10 g per serving); oil with unknown absorption still blocks publication.
-  `retainedGrams` is now part of the nutrition cache identity, so changing it recalculates.
-
-### Changed
-- **`estimate_cost(exclude_pantry=True)` reads the Postgres pantry too** (#144 point 5): with
-  the Postgres store, estimates now count the structured pantry as on SQLite and Mealie. That
-  read is read-only: it never creates the schema nor runs migrations, a schema without pantry
-  tables is an empty pantry, and a lost connection is reopened once. The profile pantry, read
-  first, still goes through the store (the first operation on a new schema initializes it,
-  pantry tables included), so an unreachable database usually fails the estimate with
-  `invalid_response` from that read; if it stops answering just after, the structured read
-  fails with `upstream_error`.
-- **`estimate_cost(exclude_pantry=True)` reads the structured pantry** (#144, prices only):
-  besides the profile pantry names, structured items count. When every matching item is in
-  the line's base unit, the line is excluded only if their stock covers the required amount;
-  too little stock keeps it priced, so the cost is never understated. If any matching item
-  has no amount or another unit, it matches by name as before. Estimates only read the
-  pantry (read-only connection): no file, table or row is created. `add_to_shopping_list`
-  hints are unchanged.
+## [0.5.0] - 2026-11-30
 
 ### Added
 - **`sync_pantry_on_hand`** (#144 point 9, José's decision; `pantry` toolset, Mealie store
@@ -68,17 +43,15 @@
   `preview_digest`. Meal plan entries are recorded in the same transaction, so a week is
   never subtracted twice: entries already used are listed as `already_consumed`. With every
   toolset there are now 57 tools.
-
-### Added
 - **Structured pantry storage, first step** (#144): a `pantry_items` table (name, food key,
   optional Mealie food ID, quantity and base unit, optional expiry date, source, note,
   `updated_at`). With the SQLite store it lives in the same database, added by schema
   migration 5; with Mealie, whose API keeps no pantry quantities, in `<data dir>/pantry.db`;
-  Postgres has no pantry yet. Changes (`add`, `set`, `subtract`, `remove`) are validated as a
+  with Postgres, in the store's schema (see the Postgres entry above). Changes (`add`, `set`, `subtract`, `remove`) are validated as a
   whole, can be previewed without writing and apply in one transaction. Items of the same
   food merge only when their units share a dimension (`1 l` + `500 ml`); «1 paquete» is never
   turned into grams by guesswork, and subtracting never goes below zero (the shortfall is
-  reported). No MCP tools yet: they come in a later step.
+  reported).
 - **Receipt-line normalizer for the pantry** (#144): a supermarket receipt line drops its
   prices, keeps pack sizes, multipacks («6X125G»), weights («0,756 kg x 2,49 €/kg») and counts,
   expands common Spanish receipt abbreviations («ACEIT OLIV» → «aceite oliva») and ignores
@@ -91,12 +64,39 @@
   preview_digest=None)`. Writes preview first and return a `preview_digest`; the confirmed
   call must pass it, and a pantry that changed in between is rejected as `conflict`. The
   receipt preview lists normalized items, uncertain quantities and ignored non-food lines.
-  Registered with the SQLite or Mealie store; not with Postgres yet. The default tool
-  surface is unchanged (24 tools); with every toolset there are 56.
+  Registered with the SQLite, Mealie and Postgres stores. The default tool surface is
+  unchanged (24 tools); with every toolset there are 57 (`sync_pantry_on_hand` needs Mealie).
 - **`sabor-pantry` skill** (#144): a portable Agent Skill that tells the agent to offer the
   pantry flows proactively (fill it from a receipt it reads, record what was bought or used,
   answer what is at home, mention items expiring soon when planning), always previewing
   before confirming with the `preview_digest`. Linked from `llms-install.md`.
+
+### Changed
+- **`estimate_cost(exclude_pantry=True)` reads the Postgres pantry too** (#144 point 5): with
+  the Postgres store, estimates now count the structured pantry as on SQLite and Mealie. That
+  read is read-only: it never creates the schema nor runs migrations, a schema without pantry
+  tables is an empty pantry, and a lost connection is reopened once. The profile pantry, read
+  first, still goes through the store (the first operation on a new schema initializes it,
+  pantry tables included), so an unreachable database usually fails the estimate with
+  `invalid_response` from that read; if it stops answering just after, the structured read
+  fails with `upstream_error`.
+- **`estimate_cost(exclude_pantry=True)` reads the structured pantry** (#144, prices only):
+  besides the profile pantry names, structured items count. When every matching item is in
+  the line's base unit, the line is excluded only if their stock covers the required amount;
+  too little stock keeps it priced, so the cost is never understated. If any matching item
+  has no amount or another unit, it matches by name as before. Estimates only read the
+  pantry (read-only connection): no file, table or row is created. `add_to_shopping_list`
+  hints are unchanged.
+
+### Fixed
+- **Absorbed frying oil survives a Mealie save** (#150): Mealie keeps only the fields of its
+  ingredient model, so the `absorbedGrams`, `retainedFraction` and `retainedGrams` set by
+  `nutrition_correct_recipe` were dropped on save. The correction then failed its verification
+  and `nutrition_recipe_readiness` kept reporting `frying_consumption_missing`. They are now
+  also kept in the recipe's `extras` (`sabor_ingredient_evidence`, by ingredient
+  `referenceId`) and merged back when the recipe is read. An explicit 40 g for a four-serving
+  recipe counts once (10 g per serving); oil with unknown absorption still blocks publication.
+  `retainedGrams` is now part of the nutrition cache identity, so changing it recalculates.
 
 ## [0.4.0] - 2026-11-14
 

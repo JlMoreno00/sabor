@@ -436,7 +436,7 @@ uvx --python ">=3.12" sabor-mcp
 
 Para ejecutar `main` sin publicar, usa `uvx --python ">=3.12" --from git+https://github.com/JlMoreno00/sabor sabor-mcp`, o
 construye un wheel local con `uv build` y ejecuta
-`uvx --from dist/sabor_mcp-0.4.0-py3-none-any.whl sabor-mcp`.
+`uvx --from dist/sabor_mcp-0.5.0-py3-none-any.whl sabor-mcp`.
 No se necesita configuración de Mealie. El comando de consola usa stdio por defecto;
 `sabor-mcp --transport http` sirve Streamable HTTP en loopback (`127.0.0.1:8080/mcp`)
 salvo que configures `SABOR_HOST` explícitamente.
@@ -444,7 +444,7 @@ salvo que configures `SABOR_HOST` explícitamente.
 Para Docker independiente (HTTP):
 
 ```bash
-docker run -p 127.0.0.1:9170:8080 -v sabor-data:/data ghcr.io/jlmoreno00/sabor:0.4.0
+docker run -p 127.0.0.1:9170:8080 -v sabor-data:/data ghcr.io/jlmoreno00/sabor:0.5.0
 ```
 
 Para ejecutar `main` sin publicar, construye la imagen localmente con `docker build -t sabor:local .` y usa
