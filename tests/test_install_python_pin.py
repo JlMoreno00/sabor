@@ -77,7 +77,7 @@ class InstallPythonPinTests(unittest.TestCase):
         self.assertNotIn("npx add-mcp 'uvx", text)
 
     def test_cli_commands_use_the_pin(self):
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        readme = (ROOT / "docs" / "install.md").read_text(encoding="utf-8")
         for command in (
             'claude mcp add --scope user sabor -- uvx --python ">=3.12" sabor-mcp',
             'codex mcp add sabor -- uvx --python ">=3.12" sabor-mcp',
@@ -91,7 +91,7 @@ class InstallPythonPinTests(unittest.TestCase):
         )
 
     def links(self):
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        readme = (ROOT / "docs" / "install.md").read_text(encoding="utf-8")
         return dict(
             re.findall(
                 r"\[(Add to Cursor|Install in VS Code|Insiders|Add to Kiro|Add to LM Studio|"

@@ -1,6 +1,6 @@
 # Beta installation guide
 
-Three supported paths. Follow only this page and the README; if a step fails,
+Three supported paths. Follow only this page and [install.md](install.md); if a step fails,
 note the step number, your OS and the exact output, and open an issue.
 
 | Path | For | Transport | Needs |
@@ -69,8 +69,8 @@ authentication layer.
 
 ## B. Sabor + Mealie (Docker Compose)
 
-Follow [Quickstart: Docker — Sabor + Mealie](../README.md#quickstart-docker--sabor--mealie)
-in the README. In `sabor_capabilities`, expect the `mealie` recipe store and an
+Follow [Quickstart: Docker — Sabor + Mealie](install.md#quickstart-docker--sabor--mealie)
+in the install guide. In `sabor_capabilities`, expect the `mealie` recipe store and an
 empty `mealie_only` list.
 
 Existing Mealie users have nothing to migrate: with `MEALIE_BASE_URL` set,

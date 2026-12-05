@@ -87,7 +87,7 @@ For Postgres, add `--from` and the extra `sabor-mcp[postgres]` as one argument b
 | Codex CLI | `codex mcp add sabor -- uvx --python ">=3.12" sabor-mcp` | `~/.codex/config.toml`, `[mcp_servers.sabor]` |
 | Gemini CLI | `gemini mcp add --scope user sabor uvx --python ">=3.12" sabor-mcp` | `~/.gemini/settings.json`, `mcpServers` |
 | VS Code | `code --add-mcp '{"name":"sabor","command":"uvx","args":["--python",">=3.12","sabor-mcp"]}'` | `mcp.json`, key **`servers`** |
-| Cursor | merge, or the "Add to Cursor" button in the README | `~/.cursor/mcp.json`, `mcpServers` |
+| Cursor | merge, or the "Add to Cursor" button in [docs/install.md](docs/install.md) | `~/.cursor/mcp.json`, `mcpServers` |
 | Claude Desktop (macOS) | merge | `~/Library/Application Support/Claude/claude_desktop_config.json`, `mcpServers` |
 | OpenClaw | see [examples/openclaw/README.md](examples/openclaw/README.md) | — |
 | Several at once (Node available) | `npx add-mcp "uvx --python >=3.12 sabor-mcp" --name sabor -g` | — |
