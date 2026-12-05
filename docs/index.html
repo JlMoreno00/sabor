@@ -9,7 +9,7 @@
   <meta property="og:title" content="Sabor · Lo que se cuece en tu casa.">
   <meta property="og:description" content="Servidor MCP y skills open source para que tu propio agente de IA se encargue de la cocina de casa. Gratis.">
   <meta property="og:type" content="website">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22 width=%22512%22 height=%22512%22 role=%22img%22 aria-label=%22Sabor%22%3E%3Ctitle%3ESabor%3C/title%3E %3Crect width=%22512%22 height=%22512%22 rx=%2296%22 fill=%22#7A1F35%22/%3E%3Cg transform=%22translate(30 30) scale(4.52)%22%3E%3Ccircle cx=%2250%22 cy=%2271.72%22 r=%2218.5%22 fill=%22none%22 stroke=%22#F3EBDD%22 stroke-width=%2213%22/%3E%3Cpath d=%22M39.85 31.78 C32.85 23.14 46.85 16.90 39.85 7.78%22 fill=%22none%22 stroke=%22#D9B25E%22 stroke-width=%229.00%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M61.85 31.78 C54.85 24.94 68.85 20.00 61.85 12.78%22 fill=%22none%22 stroke=%22#D9B25E%22 stroke-width=%229.00%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E %3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22 width=%22512%22 height=%22512%22 role=%22img%22 aria-label=%22Sabor%22%3E%3Ctitle%3ESabor%3C/title%3E %3Crect width=%22512%22 height=%22512%22 rx=%2296%22 fill=%22%237A1F35%22/%3E%3Cg transform=%22translate(30 30) scale(4.52)%22%3E%3Ccircle cx=%2250%22 cy=%2271.72%22 r=%2218.5%22 fill=%22none%22 stroke=%22%23F3EBDD%22 stroke-width=%2213%22/%3E%3Cpath d=%22M39.85 31.78 C32.85 23.14 46.85 16.90 39.85 7.78%22 fill=%22none%22 stroke=%22%23D9B25E%22 stroke-width=%229.00%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M61.85 31.78 C54.85 24.94 68.85 20.00 61.85 12.78%22 fill=%22none%22 stroke=%22%23D9B25E%22 stroke-width=%229.00%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E %3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gloock&display=swap" rel="stylesheet">
@@ -1604,7 +1604,8 @@
 
   <script>
     (function () {
-      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+      var prefersReduced = !!(reduceQuery && reduceQuery.matches);
 
       // Copy command button
       var copyBtn = document.getElementById('copy-btn');
@@ -1620,11 +1621,20 @@
               copyBtn.classList.remove('is-copied');
             }, 1800);
           };
+          var markFailed = function () {
+            var code = document.getElementById('install-cmd');
+            if (code && window.getSelection) {
+              var range = document.createRange();
+              range.selectNodeContents(code);
+              var sel = window.getSelection();
+              sel.removeAllRanges();
+              sel.addRange(range);
+            }
+            if (copyStatus) copyStatus.textContent = 'No se pudo copiar. El comando está seleccionado: cópialo a mano.';
+          };
 
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(cmdText).then(markCopied).catch(function () {
-              markCopied();
-            });
+            navigator.clipboard.writeText(cmdText).then(markCopied, markFailed);
           } else {
             var ta = document.createElement('textarea');
             ta.value = cmdText;
@@ -1633,9 +1643,10 @@
             ta.style.left = '-9999px';
             document.body.appendChild(ta);
             ta.select();
-            try { document.execCommand('copy'); } catch (e) {}
+            var copied = false;
+            try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
             document.body.removeChild(ta);
-            markCopied();
+            if (copied) { markCopied(); } else { markFailed(); }
           }
         });
       }
@@ -1704,6 +1715,10 @@
       if (band && floats.length) {
         var ticking = false;
         var updateParallax = function () {
+          if (reduceQuery && reduceQuery.matches) {
+            ticking = false;
+            return;
+          }
           var rect = band.getBoundingClientRect();
           var vh = window.innerHeight || 800;
           if (rect.bottom > 0 && rect.top < vh) {
@@ -1715,6 +1730,21 @@
           }
           ticking = false;
         };
+
+        var onReduceChange = function (event) {
+          if (!event.matches) return;
+          document.documentElement.classList.remove('js-animate');
+          floats.forEach(function (el) {
+            el.style.transform = '';
+          });
+        };
+        if (reduceQuery) {
+          if (reduceQuery.addEventListener) {
+            reduceQuery.addEventListener('change', onReduceChange);
+          } else if (reduceQuery.addListener) {
+            reduceQuery.addListener(onReduceChange);
+          }
+        }
 
         window.addEventListener('scroll', function () {
           if (!ticking) {
