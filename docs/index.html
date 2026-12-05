@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sabor — Lo que se cuece en tu casa.</title>
+  <meta name="description" content="Sabor es un servidor MCP y skills open source para que tu propio agente de IA (ChatGPT, Claude…) se encargue de la cocina de casa. Gratis.">
+  <meta name="theme-color" content="#7a1f35">
+  <meta property="og:title" content="Sabor · Lo que se cuece en tu casa.">
+  <meta property="og:description" content="Servidor MCP y skills open source para que tu propio agente de IA se encargue de la cocina de casa. Gratis.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22 width=%22512%22 height=%22512%22 role=%22img%22 aria-label=%22Sabor%22%3E%3Ctitle%3ESabor%3C/title%3E %3Crect width=%22512%22 height=%22512%22 rx=%2296%22 fill=%22%237A1F35%22/%3E%3Cg transform=%22translate(30 30) scale(4.52)%22%3E%3Ccircle cx=%2250%22 cy=%2271.72%22 r=%2218.5%22 fill=%22none%22 stroke=%22%23F3EBDD%22 stroke-width=%2213%22/%3E%3Cpath d=%22M39.85 31.78 C32.85 23.14 46.85 16.90 39.85 7.78%22 fill=%22none%22 stroke=%22%23D9B25E%22 stroke-width=%229.00%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M61.85 31.78 C54.85 24.94 68.85 20.00 61.85 12.78%22 fill=%22none%22 stroke=%22%23D9B25E%22 stroke-width=%229.00%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E %3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gloock&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #f3ebdd;
+      --burgundy: #7a1f35;
+      --burgundy-dark: #5f1628;
+      --espresso: #2a2624;
+      --charcoal: #1c1a19;
+      --muted: #5e5850;
+      --muted-on-dark: #d8cfc4;
+      --blush: #e8c9c4;
+      --ocre: #b5862a;
+      --ocre-light: #d9b25e;
+      --wood-edge: #8a6a1f;
+      --wood-handle: #7a5a18;
+      --col-width: 1060px;
+      --gutter: 24px;
+      --font-display: 'Gloock', Georgia, serif;
+      --font-body: 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--cream);
+      color: var(--charcoal);
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.53;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    img, svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: var(--burgundy);
+      text-decoration: none;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid var(--burgundy);
+      outline-offset: 3px;
+    }
+
+    .install-panel a:focus-visible,
+    .install-panel button:focus-visible,
+    .agent-band a:focus-visible {
+      outline-color: var(--ocre-light);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: calc(var(--col-width) + var(--gutter) * 2);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 15px 22px;
+      min-height: 52px;
+      border-radius: 8px;
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 20px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: transform 150ms ease, background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background-color: var(--burgundy);
+      color: var(--cream);
+      border-color: var(--burgundy);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--burgundy-dark);
+      border-color: var(--burgundy-dark);
+    }
+
+    .btn-secondary {
+      background-color: var(--blush);
+      color: var(--charcoal);
+      border-color: var(--charcoal);
+    }
+
+    .btn-secondary:hover {
+      background-color: #dfbbb5;
+    }
+
+    .btn-dark {
+      background-color: var(--charcoal);
+      color: var(--cream);
+      border-color: var(--charcoal);
+    }
+
+    .btn-dark:hover {
+      background-color: var(--espresso);
+    }
+
+    .btn-on-burgundy {
+      background-color: var(--cream);
+      color: var(--burgundy);
+      border-color: var(--cream);
+    }
+
+    .btn-on-burgundy:hover {
+      background-color: var(--blush);
+      border-color: var(--blush);
+      color: var(--charcoal);
+    }
+
+    .btn .heart-icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      transition: transform 180ms ease;
+    }
+
+    .btn:hover .heart-icon {
+      transform: scale(1.06);
+    }
+
+    /* Header */
+    .site-header {
+      min-height: 160px;
+      display: flex;
+      align-items: center;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      width: 100%;
+    }
+
+    .wordmark {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      font-family: var(--font-display);
+      font-size: 48px;
+      line-height: 48px;
+      font-weight: 400;
+      letter-spacing: -2px;
+      color: var(--burgundy);
+      text-decoration: none;
+      padding-top: 14px;
+    }
+
+    .wordmark-o {
+      position: relative;
+      display: inline-block;
+    }
+
+    .wordmark-steam {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 22px;
+      pointer-events: none;
+    }
+
+    .header-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .header-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 44px;
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 400;
+      color: var(--charcoal);
+    }
+
+    .header-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 8px;
+      width: 100%;
+      height: 1.5px;
+      background-color: var(--burgundy);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 180ms ease;
+    }
+
+    .header-link:hover::after,
+    .header-link:focus-visible::after {
+      transform: scaleX(1);
+    }
+
+    .nav-chevron {
+      width: 12px;
+      height: 12px;
+      color: var(--ocre);
+    }
+
+    /* Hero */
+    .hero {
+      padding-top: 40px;
+      padding-bottom: 88px;
+      text-align: center;
+    }
+
+    .hero-title {
+      margin: 0 auto;
+      max-width: 820px;
+      font-family: var(--font-display);
+      font-size: 64px;
+      line-height: 68px;
+      font-weight: 400;
+      letter-spacing: -1.4px;
+      color: var(--charcoal);
+    }
+
+    .hero-line-mask {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 4px;
+    }
+
+    .hero-line {
+      display: block;
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .js-animate .hero-line {
+      transform: translateY(20px);
+      opacity: 0;
+      transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 700ms ease;
+    }
+
+    .js-animate .hero-line.is-visible {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .js-animate .hero-line-2 {
+      transition-delay: 120ms;
+    }
+
+    .hero-support {
+      margin: 22px auto 0;
+      max-width: 620px;
+      font-size: 20px;
+      line-height: 30px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .hero-desc {
+      margin: 10px auto 0;
+      max-width: 580px;
+      font-size: 17px;
+      line-height: 26px;
+      color: var(--muted);
+    }
+
+    .hero-actions {
+      margin-top: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .js-animate .hero-fade-up {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 500ms ease 350ms, transform 500ms cubic-bezier(0.22, 1, 0.36, 1) 350ms;
+    }
+
+    .js-animate .hero-fade-up.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hero-visual {
+      margin: 40px auto 0;
+      max-width: 560px;
+    }
+
+    .js-animate .hero-visual {
+      transform: scale(1.02);
+      opacity: 0;
+      transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1) 450ms, opacity 700ms ease 450ms;
+    }
+
+    .js-animate .hero-visual.is-visible {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .hero-table-svg {
+      width: 100%;
+      height: auto;
+    }
+
+    /* Features */
+    .features {
+      padding-top: 40px;
+      padding-bottom: 120px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 44px;
+      line-height: 50px;
+      font-weight: 400;
+      letter-spacing: -0.9px;
+      color: var(--charcoal);
+    }
+
+    .section-lead {
+      margin: 28px 0 0;
+      max-width: 560px;
+      font-size: 18px;
+      line-height: 27px;
+      color: var(--muted);
+    }
+
+    .features-grid {
+      margin-top: 56px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      background-color: var(--blush);
+      border-radius: 16px;
+      padding: 36px 32px 30px;
+      min-height: 390px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .js-animate .feature-card {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 600ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .js-animate .feature-card.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card-icon {
+      width: 28px;
+      height: 28px;
+      color: var(--burgundy);
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      margin: 36px 0 0;
+      font-family: var(--font-display);
+      font-size: 28px;
+      line-height: 34px;
+      font-weight: 400;
+      letter-spacing: -0.4px;
+      color: var(--charcoal);
+    }
+
+    .card-list {
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-list li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 17px;
+      line-height: 26px;
+      color: var(--muted);
+    }
+
+    .card-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--ocre);
+    }
+
+    .card-vignette {
+      margin-top: auto;
+      padding-top: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 200ms ease;
+    }
+
+    .feature-card:hover .card-vignette {
+      transform: translateY(-4px);
+    }
+
+    /* Menu board inside Card 2 */
+    .menu-board {
+      position: relative;
+      width: 230px;
+      background-color: var(--burgundy);
+      border: 2px solid var(--ocre-light);
+      border-radius: 10px;
+      padding: 16px 16px 14px;
+      box-shadow: 0 10px 24px rgba(122, 31, 53, 0.28);
+      text-align: left;
+    }
+
+    .menu-board-knob {
+      width: 10px;
+      height: 10px;
+      background-color: var(--ocre-light);
+      border-radius: 2px;
+      margin: -2px auto 8px;
+    }
+
+    .menu-board-title {
+      margin: 0 0 10px;
+      font-size: 13px;
+      line-height: 16px;
+      font-weight: 700;
+      color: var(--ocre-light);
+      text-align: center;
+    }
+
+    .menu-board-rows {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .menu-board-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      line-height: 14px;
+      color: var(--blush);
+    }
+
+    .js-animate .menu-board-row {
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 350ms ease, transform 350ms ease;
+    }
+
+    .js-animate .menu-board-row.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .menu-board-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--cream);
+      flex-shrink: 0;
+    }
+
+    .menu-board-caption {
+      margin: 10px 0 0;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--muted);
+    }
+
+    /* Basket vignette */
+    .basket-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .basket-svg {
+      filter: drop-shadow(0 8px 18px rgba(28, 26, 25, 0.14));
+    }
+
+    /* Agent Band */
+    .agent-band {
+      position: relative;
+      width: 100%;
+      background-color: var(--burgundy);
+      min-height: 920px;
+      padding: 160px 24px 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .agent-content {
+      position: relative;
+      z-index: 2;
+      max-width: 580px;
+      margin-inline: auto;
+    }
+
+    .agent-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 48px;
+      line-height: 54px;
+      font-weight: 400;
+      letter-spacing: -0.9px;
+      color: var(--cream);
+    }
+
+    .agent-text {
+      margin: 24px auto 0;
+      max-width: 540px;
+      font-size: 18px;
+      line-height: 27px;
+      color: var(--blush);
+    }
+
+    .agent-action {
+      margin-top: 44px;
+    }
+
+    .band-float {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+      will-change: transform;
+    }
+
+    .band-float-saucepan {
+      left: 7%;
+      top: 140px;
+      width: 210px;
+    }
+
+    .band-float-pan {
+      right: 7%;
+      top: 340px;
+      width: 230px;
+    }
+
+    .band-float-heart {
+      left: 14%;
+      bottom: 130px;
+      width: 104px;
+    }
+
+    /* Storage */
+    .storage {
+      padding-top: 120px;
+      padding-bottom: 130px;
+    }
+
+    .storage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 72px;
+      align-items: center;
+    }
+
+    .storage-text {
+      margin: 28px 0 0;
+      max-width: 480px;
+      font-size: 18px;
+      line-height: 27px;
+      color: var(--muted);
+    }
+
+    .storage-action {
+      margin-top: 32px;
+    }
+
+    .cabinet-wrap {
+      position: relative;
+      max-width: 440px;
+      margin-left: auto;
+      width: 100%;
+    }
+
+    .cabinet-reveal {
+      clip-path: inset(0 0 0 0);
+    }
+
+    .js-animate .cabinet-reveal {
+      clip-path: inset(100% 0 0 0);
+      transition: clip-path 800ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .js-animate .cabinet-reveal.is-visible {
+      clip-path: inset(0 0 0 0);
+    }
+
+    .cabinet-svg {
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 12px 28px rgba(181, 134, 42, 0.22));
+    }
+
+    .recetas-tag {
+      position: absolute;
+      left: -14px;
+      bottom: 34px;
+      background-color: var(--cream);
+      color: var(--espresso);
+      font-size: 10px;
+      line-height: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      padding: 5px 9px;
+      border-radius: 3px;
+      border: 1px solid rgba(42, 38, 36, 0.14);
+    }
+
+    .js-animate .recetas-tag {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 400ms ease 200ms, transform 400ms ease 200ms;
+    }
+
+    .js-animate .recetas-tag.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Install Panel */
+    .install-section {
+      padding-bottom: 40px;
+    }
+
+    .install-panel {
+      background-color: var(--espresso);
+      border-radius: 20px;
+      padding: 56px 54px 60px;
+      color: var(--cream);
+    }
+
+    .install-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 44px;
+      line-height: 50px;
+      font-weight: 400;
+      letter-spacing: -0.9px;
+      color: var(--cream);
+    }
+
+    .install-desc {
+      margin: 18px 0 0;
+      max-width: 680px;
+      font-size: 17px;
+      line-height: 26px;
+      color: var(--muted-on-dark);
+    }
+
+    .command-row {
+      margin-top: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .command-bar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background-color: var(--charcoal);
+      border-radius: 12px;
+      padding: 10px 10px 10px 18px;
+      max-width: 100%;
+    }
+
+    .command-code {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      line-height: 22px;
+      color: var(--cream);
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+
+    .copy-btn {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 7px;
+      border: none;
+      background-color: var(--blush);
+      color: var(--charcoal);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: background-color 150ms ease;
+    }
+
+    .copy-btn:hover {
+      background-color: var(--cream);
+    }
+
+    .copy-btn svg {
+      width: 18px;
+      height: 18px;
+      position: absolute;
+      transition: opacity 120ms ease, transform 150ms ease;
+    }
+
+    .copy-btn .icon-copy-back {
+      transition: transform 150ms ease;
+    }
+
+    .copy-btn:hover .icon-copy-back {
+      transform: translate(-1.5px, -1.5px);
+    }
+
+    .copy-btn .icon-check {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+
+    .copy-btn.is-copied .icon-copy {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+
+    .copy-btn.is-copied .icon-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .docker-line {
+      margin-top: 16px;
+      font-size: 15px;
+      line-height: 22px;
+      color: var(--muted-on-dark);
+    }
+
+    .docker-code {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--cream);
+      background-color: var(--charcoal);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-left: 6px;
+      display: inline-block;
+    }
+
+    .release-facts {
+      margin: 48px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 36px;
+    }
+
+    .release-facts li {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      line-height: 22px;
+      color: var(--muted-on-dark);
+    }
+
+    .release-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--ocre-light);
+      flex-shrink: 0;
+    }
+
+    /* Closing */
+    .closing {
+      padding-top: 180px;
+      padding-bottom: 120px;
+      text-align: center;
+    }
+
+    .closing-steam {
+      width: 26px;
+      height: 112px;
+      margin: 0 auto 8px;
+    }
+
+    .steam-path {
+      stroke-dasharray: 160;
+      stroke-dashoffset: 0;
+    }
+
+    .js-animate .steam-path {
+      stroke-dashoffset: 160;
+      transition: stroke-dashoffset 1200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .js-animate .steam-path.is-visible {
+      stroke-dashoffset: 0;
+    }
+
+    .closing-title {
+      margin: 0 auto;
+      max-width: 560px;
+      font-family: var(--font-display);
+      font-size: 52px;
+      line-height: 58px;
+      font-weight: 400;
+      letter-spacing: -1px;
+      color: var(--charcoal);
+    }
+
+    .closing-actions {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding-bottom: 48px;
+    }
+
+    .footer-rule {
+      border: 0;
+      border-top: 1px solid var(--muted);
+      margin: 0 0 40px;
+      opacity: 0.45;
+    }
+
+    .footer-text {
+      margin: 0;
+      text-align: center;
+      font-size: 15px;
+      line-height: 22px;
+      color: var(--muted);
+    }
+
+    .footer-text a {
+      color: var(--burgundy);
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Responsive */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 12px;
+      z-index: 100;
+      background-color: var(--charcoal);
+      color: var(--cream);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .skip-link:focus {
+      left: 12px;
+    }
+
+    .storage-options {
+      list-style: none;
+      margin: 28px 0 32px;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .storage-options li {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 16px;
+      align-items: baseline;
+      padding: 14px 18px;
+      background-color: var(--blush);
+      border-radius: 12px;
+    }
+
+    .storage-name {
+      font-family: var(--font-display);
+      font-size: 22px;
+      line-height: 26px;
+      color: var(--burgundy);
+    }
+
+    .storage-note {
+      font-size: 16px;
+      line-height: 24px;
+      color: var(--charcoal);
+    }
+
+    .command-code {
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .docker-code {
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 1080px) {
+      .feature-card {
+        padding: 28px 24px 26px;
+      }
+
+      .band-float-saucepan {
+        left: 24px;
+        width: 160px;
+      }
+
+      .band-float-pan {
+        right: 24px;
+        width: 170px;
+      }
+
+      .band-float-heart {
+        left: 40px;
+        width: 84px;
+      }
+
+      .storage-grid {
+        gap: 36px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .site-header {
+        min-height: 112px;
+        padding-block: 16px;
+      }
+
+      .header-inner {
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+
+      .wordmark {
+        font-size: 38px;
+        line-height: 38px;
+      }
+
+      .header-nav-group {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .header-nav {
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .header-link {
+        font-size: 14px;
+        min-height: 36px;
+      }
+
+      .btn {
+        font-size: 14px;
+        padding: 12px 16px;
+        min-height: 44px;
+      }
+
+      .hero {
+        padding-top: 24px;
+        padding-bottom: 64px;
+      }
+
+      .hero-title {
+        font-size: 42px;
+        line-height: 46px;
+        letter-spacing: -0.9px;
+      }
+
+      .hero-support {
+        font-size: 17px;
+        line-height: 25px;
+      }
+
+      .section-title,
+      .install-title {
+        font-size: 34px;
+        line-height: 40px;
+      }
+
+      .features {
+        padding-bottom: 80px;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        margin-top: 36px;
+      }
+
+      .feature-card {
+        min-height: auto;
+      }
+
+      .agent-band {
+        min-height: 620px;
+        padding: 100px 24px;
+      }
+
+      .agent-title {
+        font-size: 36px;
+        line-height: 42px;
+      }
+
+      .band-float-saucepan {
+        width: 105px;
+        top: 36px;
+        left: 16px;
+      }
+
+      .band-float-pan {
+        width: 110px;
+        top: auto;
+        bottom: 36px;
+        right: 16px;
+      }
+
+      .band-float-heart {
+        width: 64px;
+        bottom: 42px;
+        left: 24px;
+      }
+
+      .storage {
+        padding-top: 80px;
+        padding-bottom: 80px;
+      }
+
+      .storage-grid {
+        grid-template-columns: 1fr;
+        gap: 44px;
+      }
+
+      .cabinet-wrap {
+        margin-inline: auto;
+        max-width: 360px;
+      }
+
+      .install-panel {
+        padding: 36px 24px;
+      }
+
+      .command-bar {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .storage-options li {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+
+      .closing {
+        padding-top: 100px;
+        padding-bottom: 80px;
+      }
+
+      .closing-title {
+        font-size: 38px;
+        line-height: 44px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .js-animate .hero-line,
+      .js-animate .hero-fade-up,
+      .js-animate .hero-visual,
+      .js-animate .feature-card,
+      .js-animate .menu-board-row,
+      .js-animate .cabinet-reveal,
+      .js-animate .recetas-tag,
+      .js-animate .steam-path {
+        opacity: 1 !important;
+        transform: none !important;
+        clip-path: none !important;
+        stroke-dashoffset: 0 !important;
+        transition: none !important;
+      }
+
+      .feature-card:hover .card-vignette,
+      .btn:hover,
+      .btn:hover .heart-icon {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="wordmark" aria-label="Sabor, inicio">
+        sab<span class="wordmark-o">o<svg class="wordmark-steam" viewBox="0 0 24 22" fill="none" aria-hidden="true">
+          <path d="M8 20 C6 15, 11 11, 8 4" stroke="#b5862a" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M16 19 C14 14, 19 10, 16 3" stroke="#b5862a" stroke-width="2.4" stroke-linecap="round"/>
+        </svg></span>r
+      </a>
+
+      <div class="header-nav-group">
+        <nav aria-label="Navegación principal">
+          <ul class="header-nav">
+            <li>
+              <a href="#que-hace" class="header-link">
+                Qué hace
+              </a>
+            </li>
+            <li>
+              <a href="#agente" class="header-link">Cómo funciona</a>
+            </li>
+            <li>
+              <a href="#instalar" class="header-link">
+                Instalación
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <a href="https://github.com/JlMoreno00/sabor" class="btn btn-dark" target="_blank" rel="noopener noreferrer">
+          Ver en GitHub
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d9b25e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <h1 class="hero-title">
+          <span class="hero-line-mask"><span class="hero-line hero-line-1">Lo que se cuece</span></span>
+          <span class="hero-line-mask"><span class="hero-line hero-line-2">en tu casa.</span></span>
+        </h1>
+        <p class="hero-support hero-fade-up">Pregunta qué hay de comer. Tu IA ya lo tiene pensado.</p>
+        <p class="hero-desc hero-fade-up">Sabor es un servidor MCP con skills para que tu propio agente de IA (ChatGPT, Claude…) se encargue de la cocina de casa. Gratis y open source.</p>
+
+        <div class="hero-actions hero-fade-up">
+          <a href="https://github.com/JlMoreno00/sabor" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Ver en GitHub</a>
+          <a href="#instalar" class="btn btn-secondary">Cómo instalarlo</a>
+        </div>
+
+        <div class="hero-visual">
+          <svg class="hero-table-svg" viewBox="0 0 560 300" fill="none" role="img" aria-label="Ilustración plana de una mesa de madera con un plato de guiso, una hogaza de pan, una botella, una cuchara de palo y un cuenco con tomates">
+            <!-- Table legs -->
+            <rect x="66" y="216" width="22" height="72" rx="4" fill="#b5862a"/>
+            <rect x="472" y="216" width="22" height="72" rx="4" fill="#b5862a"/>
+            <!-- Tabletop -->
+            <rect x="28" y="196" width="504" height="26" rx="8" fill="#b5862a"/>
+
+            <!-- Left: Stew plate -->
+            <ellipse cx="122" cy="192" rx="56" ry="8" fill="#e8c9c4"/>
+            <path d="M74 176 H170 L160 192 H84 Z" fill="#f3ebdd"/>
+            <path d="M84 176 C84 150, 160 150, 160 176 Z" fill="#7a1f35"/>
+            <circle cx="106" cy="166" r="4.5" fill="#d9b25e"/>
+            <circle cx="124" cy="160" r="4" fill="#d9b25e"/>
+            <circle cx="139" cy="168" r="4.5" fill="#d9b25e"/>
+            <!-- Steam over stew -->
+            <path d="M114 146 C110 132, 120 124, 114 110" stroke="#b5862a" stroke-width="3" stroke-linecap="round"/>
+            <path d="M132 146 C128 134, 138 126, 132 114" stroke="#b5862a" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- Middle-left: Bread loaf -->
+            <path d="M196 196 C196 156, 286 156, 286 196 Z" fill="#d9b25e"/>
+            <rect x="218" y="164" width="6" height="16" rx="3" transform="rotate(-18 218 164)" fill="#b5862a"/>
+            <rect x="238" y="160" width="6" height="18" rx="3" transform="rotate(-10 238 160)" fill="#b5862a"/>
+            <rect x="258" y="164" width="6" height="16" rx="3" transform="rotate(-4 258 164)" fill="#b5862a"/>
+
+            <!-- Middle-right: Wine bottle -->
+            <rect x="330" y="96" width="16" height="30" rx="3" fill="#7a1f35"/>
+            <rect x="330" y="106" width="16" height="8" fill="#f3ebdd"/>
+            <path d="M316 144 C316 130, 330 126, 330 126 H346 C346 126, 360 130, 360 144 V196 H316 Z" fill="#7a1f35"/>
+            <rect x="322" y="154" width="32" height="24" rx="2" fill="#f3ebdd"/>
+
+            <!-- Right: Serving bowl with tomatoes -->
+            <rect x="430" y="184" width="24" height="12" fill="#7a1f35"/>
+            <rect x="416" y="190" width="52" height="6" rx="3" fill="#7a1f35"/>
+            <path d="M392 152 H492 C492 178, 470 188, 442 188 C414 188, 392 178, 392 152 Z" fill="#f3ebdd"/>
+            <!-- Tomatoes -->
+            <circle cx="422" cy="146" r="16" fill="#7a1f35"/>
+            <circle cx="452" cy="144" r="18" fill="#7a1f35"/>
+            <circle cx="436" cy="134" r="15" fill="#e8c9c4"/>
+            <circle cx="422" cy="134" r="3" fill="#b5862a"/>
+            <circle cx="452" cy="130" r="3" fill="#b5862a"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="que-hace" class="features">
+      <div class="container">
+        <h2 class="section-title">Cuatro cosas. Hechas.</h2>
+        <p class="section-lead">Sabor busca, planifica y prepara la lista. Tú solo eliges y cocinas.</p>
+
+        <div class="features-grid">
+          <!-- Card 1 -->
+          <article class="feature-card">
+            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="16.5" y1="16.5" x2="21" y2="21" stroke="#b5862a"/>
+            </svg>
+            <h3 class="card-title">Busca recetas</h3>
+            <ul class="card-list">
+              <li>En webs y en vídeos de cocina.</li>
+              <li>Las busca o las importa.</li>
+              <li>Y las guarda en tu recetario.</li>
+            </ul>
+            <div class="card-vignette">
+              <svg width="200" height="132" viewBox="0 0 200 132" fill="none" role="img" aria-label="Cazuela granate humeante">
+                <path d="M78 36 C74 24, 84 18, 78 8" stroke="#b5862a" stroke-width="3" stroke-linecap="round"/>
+                <path d="M100 32 C96 20, 106 14, 100 4" stroke="#b5862a" stroke-width="3" stroke-linecap="round"/>
+                <path d="M122 36 C118 24, 128 18, 122 8" stroke="#b5862a" stroke-width="3" stroke-linecap="round"/>
+                <!-- Lid -->
+                <rect x="92" y="42" width="16" height="8" rx="4" fill="#b5862a"/>
+                <path d="M56 58 C56 48, 144 48, 144 58 Z" fill="#7a1f35"/>
+                <!-- Handles -->
+                <rect x="42" y="66" width="16" height="12" rx="6" fill="#7a1f35"/>
+                <rect x="142" y="66" width="16" height="12" rx="6" fill="#7a1f35"/>
+                <!-- Pot body -->
+                <path d="M56 62 H144 V112 C144 120, 136 124, 126 124 H74 C64 124, 56 120, 56 112 Z" fill="#7a1f35"/>
+                <rect x="56" y="60" width="88" height="4" fill="#d9b25e"/>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="feature-card">
+            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <circle cx="12" cy="12" r="4" stroke="#b5862a"/>
+            </svg>
+            <h3 class="card-title">Planifica el menú</h3>
+            <ul class="card-list">
+              <li>El menú de toda la semana.</li>
+              <li>Se lo pides a tu agente.</li>
+              <li>Tú decides qué se come.</li>
+            </ul>
+            <div class="card-vignette">
+              <div class="menu-board" role="group" aria-label="Menú de la semana, ejemplo ilustrativo">
+                <div class="menu-board-knob" aria-hidden="true"></div>
+                <p class="menu-board-title">Menú de la semana</p>
+                <ul class="menu-board-rows">
+                  <li class="menu-board-row"><span class="menu-board-dot" aria-hidden="true"></span>Lunes · Gazpacho</li>
+                  <li class="menu-board-row"><span class="menu-board-dot" aria-hidden="true"></span>Martes · Tortilla</li>
+                  <li class="menu-board-row"><span class="menu-board-dot" aria-hidden="true"></span>Miércoles · Pasta</li>
+                  <li class="menu-board-row"><span class="menu-board-dot" aria-hidden="true"></span>Jueves · Sopa</li>
+                </ul>
+              </div>
+              <p class="menu-board-caption">Ejemplo ilustrativo</p>
+            </div>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="feature-card">
+            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="9" y1="6" x2="20" y2="6"/>
+              <line x1="9" y1="12" x2="20" y2="12"/>
+              <line x1="9" y1="18" x2="20" y2="18"/>
+              <circle cx="5" cy="6" r="1.5" fill="#b5862a" stroke="none"/>
+              <circle cx="5" cy="12" r="1.5" fill="#b5862a" stroke="none"/>
+              <circle cx="5" cy="18" r="1.5" fill="#b5862a" stroke="none"/>
+            </svg>
+            <h3 class="card-title">Lista de la compra</h3>
+            <ul class="card-list">
+              <li>Ajustada a las raciones.</li>
+              <li>Sin hacer cuentas a mano.</li>
+              <li>Y la manda a Bring!.</li>
+            </ul>
+            <div class="card-vignette">
+              <div class="basket-wrap">
+                <svg class="basket-svg" width="180" height="132" viewBox="0 0 180 132" fill="none" role="img" aria-label="Cesta de la compra con etiqueta Bring!">
+                  <!-- Handle -->
+                  <path d="M58 58 C58 22, 122 22, 122 58" stroke="#7a1f35" stroke-width="10" stroke-linecap="round"/>
+                  <!-- Basket body -->
+                  <rect x="34" y="54" width="112" height="68" rx="10" fill="#d9b25e"/>
+                  <rect x="34" y="106" width="112" height="16" rx="6" fill="#b5862a"/>
+                  <!-- Label -->
+                  <rect x="52" y="72" width="76" height="24" rx="4" fill="#f3ebdd"/>
+                  <text x="90" y="88" text-anchor="middle" fill="#7a1f35" font-family="Figtree, sans-serif" font-size="13" font-weight="600">Bring!</text>
+                </svg>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4 -->
+          <article class="feature-card">
+            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 10 H19 V18 C19 19.5 17.5 20 16 20 H8 C6.5 20 5 19.5 5 18 Z"/>
+              <line x1="4" y1="10" x2="20" y2="10" stroke="#b5862a"/>
+              <line x1="10" y1="6" x2="14" y2="6" stroke="#b5862a"/>
+            </svg>
+            <h3 class="card-title">Despensa</h3>
+            <ul class="card-list">
+              <li>Se llena con el ticket del súper.</li>
+              <li>Sin apuntar a mano lo que compras.</li>
+            </ul>
+            <div class="card-vignette">
+              <svg width="210" height="132" viewBox="0 0 210 132" fill="none" role="img" aria-label="Cazuela granate junto a un tarro de despensa">
+                <!-- Pot -->
+                <rect x="66" y="42" width="16" height="7" rx="3.5" fill="#b5862a"/>
+                <path d="M36 56 C36 48, 112 48, 112 56 Z" fill="#7a1f35"/>
+                <rect x="24" y="64" width="14" height="10" rx="5" fill="#7a1f35"/>
+                <rect x="110" y="64" width="14" height="10" rx="5" fill="#7a1f35"/>
+                <path d="M36 60 H112 V112 C112 119, 106 122, 98 122 H50 C42 122, 36 119, 36 112 Z" fill="#7a1f35"/>
+                <!-- Pantry jar -->
+                <rect x="142" y="56" width="32" height="10" rx="3" fill="#7a1f35"/>
+                <rect x="134" y="68" width="48" height="54" rx="10" fill="#d9b25e"/>
+                <rect x="134" y="84" width="48" height="18" fill="#f3ebdd"/>
+              </svg>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Agent Band -->
+    <section id="agente" class="agent-band">
+      <!-- Floating kitchen objects -->
+      <svg class="band-float band-float-saucepan" data-parallax="0.12" viewBox="0 0 220 140" fill="none" aria-hidden="true">
+        <g transform="rotate(-8 110 70)">
+          <rect x="16" y="42" width="110" height="68" rx="10" stroke="#e8c9c4" stroke-width="2.5"/>
+          <line x1="126" y1="58" x2="204" y2="58" stroke="#e8c9c4" stroke-width="3" stroke-linecap="round"/>
+          <line x1="16" y1="42" x2="126" y2="42" stroke="#e8c9c4" stroke-width="2.5"/>
+        </g>
+      </svg>
+
+      <svg class="band-float band-float-pan" data-parallax="0.16" viewBox="0 0 240 160" fill="none" aria-hidden="true">
+        <g transform="rotate(12 120 80)">
+          <circle cx="88" cy="80" r="52" stroke="#e8c9c4" stroke-width="2.5"/>
+          <circle cx="88" cy="80" r="38" stroke="#e8c9c4" stroke-width="1.5" opacity="0.6"/>
+          <line x1="140" y1="80" x2="222" y2="80" stroke="#e8c9c4" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+      </svg>
+
+      <svg class="band-float band-float-heart" data-parallax="0.1" viewBox="0 0 110 100" fill="none" aria-hidden="true">
+        <g transform="rotate(-10 55 50)">
+          <path d="M55 86 C55 86 14 60 14 33 C14 19 25 10 37 10 C45 10 52 15 55 21 C58 15 65 10 73 10 C85 10 96 19 96 33 C96 60 55 86 55 86 Z" fill="#e8c9c4"/>
+        </g>
+      </svg>
+
+      <div class="agent-content">
+        <h2 class="agent-title">Tu agente, todo lo demás.</h2>
+        <p class="agent-text">Sabor no lleva ningún modelo de IA dentro. Trabaja tu agente: ChatGPT, Claude o el que ya uses. Sabor le pone las manos en la cocina.</p>
+        <div class="agent-action">
+          <a href="#instalar" class="btn btn-on-burgundy">Cómo instalarlo</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Storage -->
+    <section id="recetas" class="storage">
+      <div class="container">
+        <div class="storage-grid">
+          <div>
+            <h2 class="section-title">Tus recetas, donde tú quieras.</h2>
+            <p class="storage-text">Empiezas en local. Si ya tienes tus recetas en otro sitio, Sabor trabaja con él.</p>
+            <ul class="storage-options">
+              <li>
+                <span class="storage-name">SQLite</span>
+                <span class="storage-note">Por defecto. Las recetas se quedan en local.</span>
+              </li>
+              <li>
+                <span class="storage-name">Mealie</span>
+                <span class="storage-note">Si ya lo usas, las recetas van ahí.</span>
+              </li>
+              <li>
+                <span class="storage-name">Supabase</span>
+                <span class="storage-note">Si ya lo usas, las recetas van ahí.</span>
+              </li>
+            </ul>
+            <div class="storage-action">
+              <a href="https://github.com/JlMoreno00/sabor" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Ver en GitHub</a>
+            </div>
+          </div>
+
+          <div class="cabinet-wrap">
+            <div class="cabinet-reveal">
+              <svg class="cabinet-svg" viewBox="0 0 440 440" fill="none" role="img" aria-label="Alacena de madera con recetario, cazuela y cuenco de tomates encima">
+                <!-- Items on top of cabinet -->
+                <!-- Recipe booklet -->
+                <rect x="64" y="64" width="70" height="84" rx="4" fill="#f3ebdd"/>
+                <rect x="74" y="76" width="50" height="8" rx="2" fill="#7a1f35"/>
+                <rect x="74" y="92" width="38" height="6" rx="2" fill="#e8c9c4"/>
+                <rect x="74" y="106" width="44" height="6" rx="2" fill="#e8c9c4"/>
+
+                <!-- Bowl of tomatoes -->
+                <path d="M168 112 H262 C262 134, 242 148, 215 148 C188 148, 168 134, 168 112 Z" fill="#e8c9c4"/>
+                <circle cx="196" cy="106" r="16" fill="#7a1f35"/>
+                <circle cx="228" cy="104" r="18" fill="#7a1f35"/>
+                <circle cx="212" cy="94" r="14" fill="#7a1f35"/>
+
+                <!-- Clay saucepan -->
+                <rect x="348" y="114" width="42" height="10" rx="5" fill="#7a1f35"/>
+                <rect x="286" y="102" width="68" height="46" rx="8" fill="#f3ebdd"/>
+                <circle cx="304" cy="124" r="4" fill="#b5862a"/>
+                <circle cx="320" cy="124" r="4" fill="#b5862a"/>
+                <circle cx="336" cy="124" r="4" fill="#b5862a"/>
+
+                <!-- Cabinet top ledge -->
+                <rect x="36" y="148" width="368" height="22" rx="6" fill="#8a6a1f"/>
+                <!-- Cabinet body -->
+                <rect x="48" y="170" width="344" height="234" rx="6" fill="#b5862a"/>
+                <!-- Left door -->
+                <rect x="66" y="188" width="146" height="196" rx="4" fill="#d9b25e"/>
+                <!-- Right door -->
+                <rect x="228" y="188" width="146" height="196" rx="4" fill="#d9b25e"/>
+                <!-- Handles -->
+                <circle cx="194" cy="286" r="9" fill="#7a5a18"/>
+                <circle cx="246" cy="286" r="9" fill="#7a5a18"/>
+                <!-- Feet -->
+                <rect x="66" y="404" width="24" height="20" rx="3" fill="#8a6a1f"/>
+                <rect x="350" y="404" width="24" height="20" rx="3" fill="#8a6a1f"/>
+              </svg>
+            </div>
+            <span class="recetas-tag">RECETAS</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install Panel -->
+    <section id="instalar" class="install-section">
+      <div class="container">
+        <div class="install-panel">
+          <h2 class="install-title">Cómo instalarlo</h2>
+          <p class="install-desc">Un comando y listo. Luego añades Sabor como servidor MCP en tu agente, y las skills le enseñan a buscar recetas, montar el menú y hacer la lista.</p>
+
+          <div class="command-row">
+            <div class="command-bar">
+              <code class="command-code" id="install-cmd">uvx --python "&gt;=3.12" sabor-mcp</code>
+              <button type="button" class="copy-btn" id="copy-btn" aria-label="Copiar comando de instalación">
+                <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect class="icon-copy-back" x="9" y="9" width="11" height="11" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </button>
+            </div>
+            <span id="copy-status" class="sr-only" aria-live="polite"></span>
+          </div>
+
+          <p class="docker-line">
+            También disponible en Docker:
+            <code class="docker-code">ghcr.io/jlmoreno00/sabor</code>
+          </p>
+
+          <ul class="release-facts">
+            <li><span class="release-dot" aria-hidden="true"></span>Versión 0.5.0</li>
+            <li><span class="release-dot" aria-hidden="true"></span>En PyPI y en el registro oficial de MCP</li>
+            <li><span class="release-dot" aria-hidden="true"></span>Gratis y open source</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing -->
+    <section class="closing">
+      <div class="container">
+        <svg class="closing-steam" viewBox="0 0 26 112" fill="none" aria-hidden="true">
+          <path class="steam-path" d="M13 108 C4 82, 22 58, 13 34 C8 20, 16 12, 13 4" stroke="#b5862a" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+
+        <h2 class="closing-title">Pregúntale qué hay de comer.</h2>
+
+        <div class="closing-actions">
+          <a href="https://github.com/JlMoreno00/sabor" class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+            Ver en GitHub
+            <svg class="heart-icon" viewBox="0 0 24 24" fill="#e8c9c4" aria-hidden="true">
+              <path d="M12 21s-7-4.5-9.5-8.5C.5 9.2 2.4 5 6 5c2 0 3.4 1.1 4.2 2.3L12 9.5l1.8-2.2C14.6 6.1 16 5 18 5c3.6 0 5.5 4.2 3.5 7.5C19 16.5 12 21 12 21z"/>
+            </svg>
+          </a>
+          <a href="#instalar" class="btn btn-secondary">
+            Cómo instalarlo
+            <svg class="heart-icon" viewBox="0 0 24 24" fill="#7a1f35" aria-hidden="true">
+              <path d="M12 21s-7-4.5-9.5-8.5C.5 9.2 2.4 5 6 5c2 0 3.4 1.1 4.2 2.3L12 9.5l1.8-2.2C14.6 6.1 16 5 18 5c3.6 0 5.5 4.2 3.5 7.5C19 16.5 12 21 12 21z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <hr class="footer-rule">
+      <p class="footer-text">
+        Sabor, un proyecto open source de
+        <a href="https://github.com/JlMoreno00/sabor" target="_blank" rel="noopener noreferrer">José Luis Moreno</a>.
+        Gratis y open source.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+      var prefersReduced = !!(reduceQuery && reduceQuery.matches);
+
+      // Copy command button
+      var copyBtn = document.getElementById('copy-btn');
+      var copyStatus = document.getElementById('copy-status');
+      var cmdText = 'uvx --python ">=3.12" sabor-mcp';
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var markCopied = function () {
+            copyBtn.classList.add('is-copied');
+            if (copyStatus) copyStatus.textContent = 'Comando copiado al portapapeles';
+            setTimeout(function () {
+              copyBtn.classList.remove('is-copied');
+            }, 1800);
+          };
+          var markFailed = function () {
+            var code = document.getElementById('install-cmd');
+            if (code && window.getSelection) {
+              var range = document.createRange();
+              range.selectNodeContents(code);
+              var sel = window.getSelection();
+              sel.removeAllRanges();
+              sel.addRange(range);
+            }
+            if (copyStatus) copyStatus.textContent = 'No se pudo copiar. El comando está seleccionado: cópialo a mano.';
+          };
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cmdText).then(markCopied, markFailed);
+          } else {
+            var ta = document.createElement('textarea');
+            ta.value = cmdText;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'absolute';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            var copied = false;
+            try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
+            document.body.removeChild(ta);
+            if (copied) { markCopied(); } else { markFailed(); }
+          }
+        });
+      }
+
+      if (prefersReduced) return;
+
+      document.documentElement.classList.add('js-animate');
+
+      // Hero entrance on load
+      requestAnimationFrame(function () {
+        document.querySelectorAll('.hero-line, .hero-fade-up, .hero-visual').forEach(function (el) {
+          el.classList.add('is-visible');
+        });
+      });
+
+      // Scroll reveals
+      if ('IntersectionObserver' in window) {
+        var revealObs = new IntersectionObserver(function (entries, observer) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var target = entry.target;
+
+            if (target.classList.contains('features-grid')) {
+              var cards = target.querySelectorAll('.feature-card');
+              cards.forEach(function (card, i) {
+                setTimeout(function () {
+                  card.classList.add('is-visible');
+                }, i * 90);
+              });
+              var rows = target.querySelectorAll('.menu-board-row');
+              rows.forEach(function (row, i) {
+                setTimeout(function () {
+                  row.classList.add('is-visible');
+                }, 420 + i * 80);
+              });
+              observer.unobserve(target);
+            } else if (target.classList.contains('cabinet-wrap')) {
+              var rev = target.querySelector('.cabinet-reveal');
+              var tag = target.querySelector('.recetas-tag');
+              if (rev) rev.classList.add('is-visible');
+              if (tag) tag.classList.add('is-visible');
+              observer.unobserve(target);
+            } else if (target.classList.contains('closing-steam')) {
+              var path = target.querySelector('.steam-path');
+              if (path) path.classList.add('is-visible');
+              observer.unobserve(target);
+            }
+          });
+        }, { threshold: 0.05, rootMargin: '0px 0px -5% 0px' });
+
+        var grid = document.querySelector('.features-grid');
+        var cabinet = document.querySelector('.cabinet-wrap');
+        var steam = document.querySelector('.closing-steam');
+        if (grid) revealObs.observe(grid);
+        if (cabinet) revealObs.observe(cabinet);
+        if (steam) revealObs.observe(steam);
+      } else {
+        document.querySelectorAll('.feature-card, .menu-board-row, .cabinet-reveal, .recetas-tag, .steam-path').forEach(function (el) {
+          el.classList.add('is-visible');
+        });
+      }
+
+      // Gentle scroll parallax on agent band floating objects
+      var band = document.querySelector('.agent-band');
+      var floats = document.querySelectorAll('.band-float');
+      if (band && floats.length) {
+        var ticking = false;
+        var updateParallax = function () {
+          if (reduceQuery && reduceQuery.matches) {
+            ticking = false;
+            return;
+          }
+          var rect = band.getBoundingClientRect();
+          var vh = window.innerHeight || 800;
+          if (rect.bottom > 0 && rect.top < vh) {
+            var progress = (vh - rect.top) / (vh + rect.height);
+            var offset = (progress - 0.5) * -44;
+            floats.forEach(function (el) {
+              el.style.transform = 'translate3d(0, ' + offset.toFixed(1) + 'px, 0)';
+            });
+          }
+          ticking = false;
+        };
+
+        var onReduceChange = function (event) {
+          if (!event.matches) return;
+          document.documentElement.classList.remove('js-animate');
+          floats.forEach(function (el) {
+            el.style.transform = '';
+          });
+        };
+        if (reduceQuery) {
+          if (reduceQuery.addEventListener) {
+            reduceQuery.addEventListener('change', onReduceChange);
+          } else if (reduceQuery.addListener) {
+            reduceQuery.addListener(onReduceChange);
+          }
+        }
+
+        window.addEventListener('scroll', function () {
+          if (!ticking) {
+            requestAnimationFrame(updateParallax);
+            ticking = true;
+          }
+        }, { passive: true });
+      }
+    })();
+  </script>
+</body>
+</html>
