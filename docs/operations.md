@@ -128,7 +128,7 @@ or `defaults`.
 Use `sabor-mcp --transport http` or `python sabor_mcp.py` for Streamable HTTP
 at `/mcp`; Docker retains HTTP by default. Keep stdout protocol-only in stdio.
 HTTP binds with `SABOR_HOST` / `SABOR_PORT`; expose only loopback or a trusted,
-authenticated access layer. See README for pre-release install commands.
+authenticated access layer. See [install.md](install.md) for pre-release install commands.
 
 `SABOR_DATA_DIR` overrides the data directory. Otherwise an existing `/data`
 is used, then the OS user data directory (Linux: XDG or ~/.local/share/sabor;
@@ -490,7 +490,7 @@ Read `complete`, coverage, excluded rows, uncertainty and provenance. Consumptio
 and procurement are different partial subtotals: the latter aggregates before
 rounding packages up. Decimal JSON values are strings; missing/all-unknown prices
 are null, never zero. No purchases occur; pantry exclusion is opt-in. See the
-[pricing contract](../README.md#quantity-aware-pricing) for source shapes/bounds.
+[pricing contract](reference.md#quantity-aware-pricing) for source shapes/bounds.
 
 All estimate source kinds accept `exclude_pantry: true` to exclude whole-name
 pantry matches from pricing, reported as `in_pantry` in excluded rows/coverage
@@ -507,7 +507,7 @@ preferences mean empty pantry; corrupt preferences block only pantry-aware
 estimates (`Unable to read preferences safely.`). List additions still write and
 return `pantry_warning` (`preferences_unreadable` or `pantry_matching_failed`)
 instead of `pantry_matches`. No toolset opt-in is
-needed to read this instance data. See [matching and examples](../README.md#pantry-aware-estimates).
+needed to read this instance data. See [matching and examples](reference.md#pantry-aware-estimates).
 
 ## Sync with approved digests
 

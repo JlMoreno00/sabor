@@ -22,7 +22,8 @@ for path in sorted((ROOT / "sabor").rglob("*.py")):
                     ast.dump(node.args),
                 )
 
-readme = (ROOT / "README.md").read_text()
+# The tool reference lives in docs/reference.md; the README is the short introduction.
+readme = (ROOT / "docs" / "reference.md").read_text()
 reference = readme.split("## Tool reference by toolset\n", 1)[1].split(
     "## Safety and operations", 1
 )[0]
