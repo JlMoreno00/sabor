@@ -1,6 +1,10 @@
 """Read and safely mutate items belonging to one Mealie shopping list."""
 from datetime import date
 from dataclasses import dataclass
+from functools import cache
+from math import inf
+
+from pydantic import StrictInt
 
 from sabor.store import (StoreError, store_error_envelope, ItemDraft, RecipeOccurrence, DateRange)
 from sabor.core import errors
@@ -63,17 +67,21 @@ def _run(ctx, operation, *args):
 def add_to_shopping_list(list_id: str, items: list[str] | None = None,
                          recipe_slugs: list[str] | None = None,
                          mealplan_start: str | None = None, mealplan_end: str | None = None,
-                         servings_multiplier: float = 1.0, subtract_pantry: bool = True) -> dict:
+                         servings_multiplier: float = 1.0, subtract_pantry: bool = True,
+                         target_servings: StrictInt | None = None) -> dict:
     """Add exactly one source to a list. The client must get user approval before calling.
 
-    Items remain unparsed notes; recipe scaling uses the explicit servings multiplier.
+    Items remain unparsed notes. For recipes or meal plans, use servings_multiplier
+    or set target_servings to a positive integer and leave the multiplier at 1.
+    Each recipe then requires numeric recipeServings before any items are added.
     With subtract_pantry, items the structured pantry covers in full are marked as bought.
     """
     if type(subtract_pantry) is not bool:
         return _invalid("subtract_pantry must be true or false.")
     ctx = current_context()
     before = _pantry_snapshot(ctx, list_id) if subtract_pantry else None
-    result = _run(ctx, _add_to_shopping_list, list_id, items, recipe_slugs, mealplan_start, mealplan_end, servings_multiplier)
+    result = _run(ctx, _add_to_shopping_list, list_id, items, recipe_slugs, mealplan_start,
+                  mealplan_end, servings_multiplier, target_servings)
     if before is not None and result.get('ok'):
         _apply_pantry_coverage(ctx, result['data'], before)
     return result
@@ -118,11 +126,36 @@ def _apply_pantry_coverage(ctx, data, before):
         data['pantry_warning'] = 'pantry_coverage_failed'
 
 
+def _scale_recipes(store, summaries, get_recipe, target):
+    """Resolve one factor per distinct recipe before submitting the whole batch."""
+    for summary in summaries:
+        slug = summary["slug"] or summary["id"]
+        recipe = get_recipe(slug)
+        if store.validate_recipe_id(recipe.id) != summary["id"]:
+            return fail("invalid_response", "The recipe ID does not match the meal plan.")
+        base = recipe.recipeServings
+        if type(base) not in (int, float) or not 0 < base < inf:
+            return fail("invalid_argument", "Set a positive numeric recipeServings for this recipe.",
+                        data={"recipe_slug": slug})
+        try:
+            multiplier = target / base
+        except OverflowError:
+            multiplier = inf
+        if not 0 < multiplier <= 20:
+            return fail("invalid_argument", "Require target_servings / recipeServings > 0 and <= 20.",
+                        data={"recipe_slug": slug})
+        summary.update(base_servings=base, multiplier=multiplier)
+
 
 def _add_to_shopping_list(ctx, list_id: str, items: list[str] | None = None,
                          recipe_slugs: list[str] | None = None,
                          mealplan_start: str | None = None, mealplan_end: str | None = None,
-                         servings_multiplier: float = 1.0) -> dict:
+                         servings_multiplier: float = 1.0, target_servings: int | None = None) -> dict:
+    if target_servings is not None:
+        if type(target_servings) is not int or target_servings < 1:
+            return _invalid("target_servings must be a positive integer.")
+        if items is not None or servings_multiplier != 1:
+            return _invalid("Use target_servings with recipes or a meal plan and leave servings_multiplier at 1.")
     try:
         list_id = ctx.store.validate_shopping_list_id(list_id, adding=True)
         if type(servings_multiplier) not in (int, float) or not 0 < servings_multiplier <= 20:
@@ -148,10 +181,14 @@ def _add_to_shopping_list(ctx, list_id: str, items: list[str] | None = None,
     # Pantry hints are advisory: an unreadable preferences file never blocks the write.
     pantry, error = load_pantry(ctx)
     try:
+        # Share each lookup within this call only, including repeated meals and pantry hints.
+        get_recipe = ctx.store.get_recipe
+        if target_servings is not None:
+            get_recipe = cache(get_recipe)
         if recipe_slugs is not None:
             for slug in recipe_slugs:
                 try:
-                    recipe = ctx.store.get_recipe(slug)
+                    recipe = get_recipe(slug)
                 except StoreError as exc:
                     result = store_error_envelope(exc)
                     result["data"] = {"unresolved_slugs": [slug]}
@@ -172,13 +209,18 @@ def _add_to_shopping_list(ctx, list_id: str, items: list[str] | None = None,
         result_data = {"list_id": list_id, "source": source,
                        "added": {"items": 0, "recipe_occurrences": 0},
                        "recipes": list(recipes.values()), "skipped": skipped}
+        if target_servings is not None:
+            failure = _scale_recipes(ctx.store, result_data["recipes"], get_recipe, target_servings)
+            if failure:
+                return failure
+            result_data["target_servings"] = target_servings
         if error:
             result_data['pantry_warning'] = 'preferences_unreadable'
         elif pantry:
             try:
                 names = [ingredient_name(text) for text in items] if items is not None else [
                     item_name(ingredient) for occurrence in occurrences
-                    for ingredient in (ctx.store.get_recipe(occurrence['slug'] or occurrence['id']).recipeIngredient or ())]
+                    for ingredient in (get_recipe(occurrence['slug'] or occurrence['id']).recipeIngredient or ())]
                 result_data['pantry_matches'] = [
                     {'name': name, 'pantry_entry': entry} for name in names
                     if (entry := match_pantry(name, pantry)) is not None]
@@ -196,7 +238,8 @@ def _add_to_shopping_list(ctx, list_id: str, items: list[str] | None = None,
                 return result
         else:
             ctx.store.add_recipe_occurrences(list_id, [
-                _ResolvedOccurrence(x["slug"], servings_multiplier, x["id"]) for x in occurrences])
+                _ResolvedOccurrence(x["slug"], recipes[x["id"]].get("multiplier", servings_multiplier), x["id"])
+                for x in occurrences])
             result_data["added"]["recipe_occurrences"] = len(occurrences)
         return ok(result_data)
     except (KeyError, TypeError, AttributeError):

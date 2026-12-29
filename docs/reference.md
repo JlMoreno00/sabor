@@ -32,9 +32,10 @@ origins. See [terminal diagnostics](https://github.com/JlMoreno00/sabor/blob/mai
 3. Agree a menu and use `set_mealplan_entry` for each approved entry.
 4. Create or select a store shopping list, then call
    `add_to_shopping_list(list_id="MEALIE_ID", mealplan_start="2026-10-19", mealplan_end="2026-10-25", servings_multiplier=2.0)`.
-   Dates are inclusive. Each recipe occurrence is added; free-text entries are
-   skipped with reasons. The multiplier scales native recipe yield, not a guessed
-   diner count. This call writes immediately: obtain approval first.
+   The dates are inclusive. Sabor counts each recipe occurrence and reports skipped
+   free-text entries. A multiplier of 2 doubles every recipe. To cook for a fixed
+   number of people, use `target_servings` instead. Get approval before calling
+   because the tool writes immediately.
 5. Reread `get_shopping_list_items` and estimate the actual list with
    `estimate_cost(source={"kind":"shopping_list","list_id":"MEALIE_ID"}, store={"provider":"mercadona"})`.
    Show consumption and procurement subtotals, coverage and uncertainties. If
@@ -51,6 +52,23 @@ Plan → list → estimate_cost → sync crosses independent approval boundaries
 List creation/additions write immediately; cost approval authorizes no purchase.
 Report each system's outcome; uncertain writes require readback/reconciliation,
 not automatic retries or an assumed cross-system rollback.
+
+### Shopping for a fixed number of people
+
+First check that the server lists `target_servings` in the input schema of
+`add_to_shopping_list`. Older versions can ignore unknown arguments.
+With `add_to_shopping_list(list_id="LIST_ID", recipe_slugs=["rice", "soup"], target_servings=3)`,
+a recipe for two scales by 1.5 and a recipe for four scales by 0.75. The same
+rule applies to each occurrence in a date range. The result includes
+`data.target_servings` and each entry in `data.recipes` reports `base_servings`,
+`multiplier` and `occurrences`.
+
+Use a positive integer with recipes or a meal plan. Leave `servings_multiplier`
+at 1 and omit `items`. Each recipe needs a positive numeric `recipeServings`.
+The text in `recipeYield` is insufficient. If a value is missing or invalid, or
+a factor falls outside (0, 20], Sabor reports `invalid_argument` and
+`data.recipe_slug` before adding any items. Check the original recipe, then
+preview and confirm the correction with `update_recipe`.
 
 ## Sabor solo vs Sabor + Mealie
 
@@ -379,7 +397,7 @@ create_shopping_list(name: str)
 delete_shopping_list(list_id: str, confirm: bool=False)
 clear_shopping_list(list_id: str, confirm: bool=False)
 get_or_create_shopping_list(name: str)
-add_to_shopping_list(list_id: str, items: list[str] | None=None, recipe_slugs: list[str] | None=None, mealplan_start: str | None=None, mealplan_end: str | None=None, servings_multiplier: float=1.0, subtract_pantry: bool=True)
+add_to_shopping_list(list_id: str, items: list[str] | None=None, recipe_slugs: list[str] | None=None, mealplan_start: str | None=None, mealplan_end: str | None=None, servings_multiplier: float=1.0, subtract_pantry: bool=True, target_servings: StrictInt | None=None)
 get_shopping_list_items(list_id: str, checked: bool | None=None, page: int=1, per_page: int=100)
 check_shopping_list_items(list_id: str, item_ids: list[str], checked: bool=True)
 remove_shopping_list_items(list_id: str, item_ids: list[str], confirm: bool=False)

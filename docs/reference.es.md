@@ -32,9 +32,10 @@ sus orígenes. Consulta los [diagnósticos de terminal](https://github.com/JlMor
 3. Acuerda un menú y usa `set_mealplan_entry` para cada entrada aprobada.
 4. Crea o selecciona una lista de la compra del almacén y llama a
    `add_to_shopping_list(list_id="MEALIE_ID", mealplan_start="2026-10-19", mealplan_end="2026-10-25", servings_multiplier=2.0)`.
-   Las fechas son inclusivas. Se añade cada aparición de una receta; las entradas de texto libre se
-   omiten indicando los motivos. El multiplicador ajusta el rendimiento original de la receta, no un número
-   estimado de comensales. Esta llamada escribe de inmediato: obtén aprobación primero.
+   Las fechas son inclusivas. Sabor cuenta cada aparición de una receta e indica
+   qué entradas de texto libre ha omitido. El multiplicador 2 duplica todas las
+   recetas. Para un número fijo de comensales, usa `target_servings`. Pide
+   aprobación antes de llamar porque la herramienta escribe de inmediato.
 5. Vuelve a leer `get_shopping_list_items` y estima la lista real con
    `estimate_cost(source={"kind":"shopping_list","list_id":"MEALIE_ID"}, store={"provider":"mercadona"})`.
    Muestra los subtotales de consumo y compra, la cobertura y las incertidumbres. Si
@@ -51,6 +52,23 @@ Plan → lista → estimate_cost → sync cruza límites de aprobación independ
 La creación de listas y las adiciones escriben de inmediato; aprobar el coste no autoriza ninguna compra.
 Informa del resultado de cada sistema; las escrituras inciertas requieren volver a leer y conciliar,
 no reintentos automáticos ni dar por supuesta una reversión entre sistemas.
+
+### Compra para un número fijo de comensales
+
+Comprueba que el esquema de entrada de `add_to_shopping_list` del servidor
+incluya `target_servings`. Las versiones anteriores pueden ignorar parámetros
+desconocidos. Con `add_to_shopping_list(list_id="LIST_ID", recipe_slugs=["arroz", "sopa"], target_servings=3)`,
+Sabor multiplica por 1,5 las cantidades de una receta para dos y por 0,75 las de
+una receta para cuatro. Aplica la misma regla cada vez que aparece una receta en
+un intervalo de fechas. La respuesta incluye `data.target_servings` y muestra
+`base_servings`, `multiplier` y `occurrences` en cada elemento de `data.recipes`.
+
+Indica un entero positivo con recetas o un menú. Deja `servings_multiplier` en 1
+y omite `items`. Cada receta necesita un número positivo en `recipeServings`.
+El texto de `recipeYield` no basta. Si falta ese número, es inválido o el factor
+queda fuera de (0, 20], Sabor devuelve `invalid_argument` e identifica la receta
+en `data.recipe_slug` antes de añadir ningún artículo. Comprueba las raciones
+originales y usa `update_recipe` para revisar y confirmar la corrección.
 
 ## Sabor solo frente a Sabor + Mealie
 
@@ -391,7 +409,7 @@ create_shopping_list(name: str)
 delete_shopping_list(list_id: str, confirm: bool=False)
 clear_shopping_list(list_id: str, confirm: bool=False)
 get_or_create_shopping_list(name: str)
-add_to_shopping_list(list_id: str, items: list[str] | None=None, recipe_slugs: list[str] | None=None, mealplan_start: str | None=None, mealplan_end: str | None=None, servings_multiplier: float=1.0, subtract_pantry: bool=True)
+add_to_shopping_list(list_id: str, items: list[str] | None=None, recipe_slugs: list[str] | None=None, mealplan_start: str | None=None, mealplan_end: str | None=None, servings_multiplier: float=1.0, subtract_pantry: bool=True, target_servings: StrictInt | None=None)
 get_shopping_list_items(list_id: str, checked: bool | None=None, page: int=1, per_page: int=100)
 check_shopping_list_items(list_id: str, item_ids: list[str], checked: bool=True)
 remove_shopping_list_items(list_id: str, item_ids: list[str], confirm: bool=False)
