@@ -1,5 +1,6 @@
 """Scale each occurrence through the registered MCP tool and a real, temporary SQLite store."""
 import asyncio
+from math import isnan
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -80,7 +81,14 @@ class TargetServingsTests(unittest.TestCase):
         for base in (None, 0, -1, True, "2", "token=do-not-echo", float("inf"), float("nan")):
             with self.subTest(base=base):
                 if base is not None:
-                    self.call("update_recipe", slug=other, patch={"recipeServings": base}, confirm=True)
+                    update = self.call("update_recipe", slug=other, patch={"recipeServings": base}, confirm=True)
+                    self.assertTrue(update["ok"], update)
+                stored = self.call("get_recipe", slug=other)["data"]["recipeServings"]
+                self.assertIs(type(stored), type(base))
+                if isinstance(base, float) and isnan(base):
+                    self.assertTrue(isnan(stored))
+                else:
+                    self.assertEqual(stored, base)
                 result = self.add(recipe_slugs=[self.rice, other], target_servings=3)
                 self.assertEqual(result["error"]["code"], "invalid_argument")
                 self.assertIn("recipeServings", result["error"]["message"])

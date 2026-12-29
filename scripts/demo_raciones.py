@@ -56,7 +56,8 @@ async def leer_lista(cliente, lista):
 
 
 async def demostracion(cliente, personas):
-    pan, gazpacho = await preparar_menu(cliente)
+    recetas = await preparar_menu(cliente)
+    pan, gazpacho = recetas
     await fijar_base(cliente, pan)
     lista = (await llamar(cliente, "create_shopping_list", name="Compra de ejemplo"))["id"]
     peticion = dict(list_id=lista, target_servings=personas, **PERIODO)
@@ -78,10 +79,12 @@ async def demostracion(cliente, personas):
     esperado = {clave: cantidad * personas for clave, cantidad in por_persona.items()}
     factores = {r["slug"]: r["multiplier"] for r in calculo["recipes"]}
     if (len(lineas) != len(esperado) or cantidades != esperado
-            or factores != {slug: personas / base for slug, base in (pan, gazpacho)}):
+            or factores != {slug: personas / base for slug, base in recetas}):
         raise RuntimeError("Las cantidades o los factores no coinciden con el cálculo manual.")
+    # Mantener el orden del menú aunque el servidor devuelva las recetas en otro orden.
+    factores_menu = {slug: factores[slug] for slug, _ in recetas}
     return {"personas": personas, "rechazo": fallo["error"]["code"], "lineas_tras_rechazo": 0,
-            "factores": factores, "lista": [item["display"] for item in lineas]}
+            "factores": factores_menu, "lista": [item["display"] for item in lineas]}
 
 
 async def ejecutar(personas):
@@ -115,8 +118,8 @@ def main():
     print("1. Falta la base numérica del gazpacho. Sabor rechaza la petición.")
     print("   Respuesta: invalid_argument. Lista comprobada: 0 artículos.\n")
     print("2. Tras indicar que el gazpacho rinde 4 raciones, se repite la petición.")
-    for (nombre, base, *_), slug in zip(MENU, ("pan-con-tomate", "gazpacho")):
-        factor = f"{datos['factores'][slug]:g}".replace(".", ",")
+    for (nombre, base, *_), valor in zip(MENU, datos["factores"].values(), strict=True):
+        factor = f"{valor:g}".replace(".", ",")
         print(f"   {nombre:<18} {args.personas} / {base} = {factor}")
     print("\n3. Lista leída de Sabor")
     for linea in datos["lista"]:

@@ -13,6 +13,9 @@ from sabor.core.toolsets import current_context, store_ready, tool
 from sabor.pricing.pantry import load_pantry, match_pantry, item_name
 from sabor.pricing.quantities import ingredient_name
 
+_MAX_SERVINGS_MULTIPLIER = 20
+
+
 @dataclass(frozen=True)
 class _ResolvedOccurrence(RecipeOccurrence):
     recipe_id: str = ''
@@ -141,8 +144,9 @@ def _scale_recipes(store, summaries, get_recipe, target):
             multiplier = target / base
         except OverflowError:
             multiplier = inf
-        if not 0 < multiplier <= 20:
-            return fail("invalid_argument", "Require target_servings / recipeServings > 0 and <= 20.",
+        if not 0 < multiplier <= _MAX_SERVINGS_MULTIPLIER:
+            return fail("invalid_argument",
+                        f"Require target_servings / recipeServings > 0 and <= {_MAX_SERVINGS_MULTIPLIER}.",
                         data={"recipe_slug": slug})
         summary.update(base_servings=base, multiplier=multiplier)
 
@@ -158,7 +162,8 @@ def _add_to_shopping_list(ctx, list_id: str, items: list[str] | None = None,
             return _invalid("Use target_servings with recipes or a meal plan and leave servings_multiplier at 1.")
     try:
         list_id = ctx.store.validate_shopping_list_id(list_id, adding=True)
-        if type(servings_multiplier) not in (int, float) or not 0 < servings_multiplier <= 20:
+        if (type(servings_multiplier) not in (int, float)
+                or not 0 < servings_multiplier <= _MAX_SERVINGS_MULTIPLIER):
             raise ValueError
         range_selected = mealplan_start is not None or mealplan_end is not None
         sources = [items is not None, recipe_slugs is not None, range_selected]
@@ -175,7 +180,8 @@ def _add_to_shopping_list(ctx, list_id: str, items: list[str] | None = None,
             if start.isoformat() != mealplan_start or end.isoformat() != mealplan_end or start > end:
                 raise ValueError
     except (ValueError, TypeError, AttributeError):
-        return _invalid("Require a UUID list, exactly one nonempty source, valid ISO range, and multiplier > 0 and <= 20.")
+        return _invalid("Require a UUID list, exactly one nonempty source, valid ISO range, "
+                        f"and multiplier > 0 and <= {_MAX_SERVINGS_MULTIPLIER}.")
     source = "items" if items is not None else "recipe_slugs" if recipe_slugs is not None else "mealplan"
     recipes, skipped, occurrences = {}, [], []
     # Pantry hints are advisory: an unreadable preferences file never blocks the write.
