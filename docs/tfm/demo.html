@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sabor · La compra para tres</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--vino:#7a1f35;--cal:#f3ebdd;--oro:#e3bc69;--tinta:#241f1d;--gris:#615951;--linea:#d9cebb}
+*{box-sizing:border-box}
+body{margin:0;color:var(--tinta);background:#faf6ee;font:17px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+button{border:0;border-radius:12px;background:none;font-weight:650;transition:background .15s}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #157e9c;outline-offset:4px}
+[hidden]{display:none!important}
+.frame{width:min(1116px,90%);margin:auto}
+header,footer,.line,.counter,.quantity,.tabs,li{display:flex;align-items:center;justify-content:space-between}
+header{height:94px;border-bottom:1px solid var(--linea)}
+header img{width:125px;display:block}
+header span,.eyebrow{font-size:.77rem;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
+header span{color:var(--gris)}
+main{display:grid;grid-template-columns:1fr 1.03fr;gap:clamp(32px,6vw,92px);align-items:center;margin:clamp(20px,5vh,68px) auto}
+h1,h2{font:normal clamp(38px,4.2vw,62px)/1.07 Georgia,"Times New Roman",serif;letter-spacing:-.04em;margin:0;color:var(--vino)}
+p{margin:0}
+form>p{margin:12px 0 22px;color:var(--gris);max-width:45ch}
+.line{padding:14px 0;border-top:1px solid var(--linea);justify-content:flex-start;gap:20px}
+.line img{width:64px;height:64px}
+.line strong{color:var(--vino);font-size:1.16em}
+.line small{display:block;color:var(--gris);font-size:.92em}
+.line output{font-variant-numeric:tabular-nums;font-weight:650;margin-left:auto;color:var(--vino);white-space:nowrap}
+.quantity{padding:22px 0;border-top:1px solid var(--linea);gap:10px;font-weight:600}
+.counter{gap:4px;border:1px solid #cdbfa9;border-radius:14px;padding:4px}
+.counter button{background:var(--cal);color:var(--vino);width:44px;height:44px;font-size:1.35em}
+.counter button:enabled:hover{background:#e8c9c4}
+input{width:59px;background:transparent;border:0;text-align:center;font-size:1.27em;font-weight:700;appearance:textfield;-moz-appearance:textfield}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#run,.next{width:100%;padding:16px 8px;font-size:1rem}
+#run{color:#fff9ed;background:var(--vino)}
+#run:enabled:hover{background:#5e1527}
+#receipt{background:var(--vino);color:var(--cal);min-height:512px;padding:clamp(24px,3.8vw,52px);border-radius:26px;display:flex;flex-direction:column;justify-content:center}
+#receipt .eyebrow{color:var(--oro);margin-bottom:20px}
+h2{color:var(--cal);font-size:clamp(36px,3.6vw,52px);margin-bottom:24px}
+#receipt p:not(.eyebrow){max-width:37ch;font-size:1.04em}
+#receipt .note{border-top:1px dashed #c49294;margin-top:28px;padding-top:20px;font-size:.95em!important}
+.tabs{gap:14px;border-bottom:1px solid #aa6b79;margin:-4px 0 24px}
+.tabs button{margin:0 0 -1px;padding:0 0 12px;color:#edcdd2;font-size:.91em;border-radius:0;border-bottom:3px solid transparent}
+.tabs button[aria-pressed=true]{color:white;border-color:var(--oro)}
+#receipt button:focus-visible,#receipt summary:focus-visible{outline-color:var(--oro)}
+.next{background:var(--cal);color:var(--vino);margin-top:24px}
+.next:hover{background:#fff}
+ul{list-style:none;padding:0;margin:0 0 21px}
+li{border-bottom:1px solid #aa6b79;padding:10px 0;font-size:1.09em}
+li b{font-variant-numeric:tabular-nums;color:#fff}
+details{margin-top:14px}
+summary{font-size:.85em;color:#f5dbbd}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82em}
+footer{padding:16px 0 28px;border-top:1px solid var(--linea);gap:16px;color:var(--gris);font-size:.83em;flex-wrap:wrap}
+@media(max-width:850px){
+ main{grid-template-columns:1fr;gap:24px}
+ .frame{max-width:600px}
+ header{height:75px}
+ header img{width:95px}
+ header span{letter-spacing:.07em;font-size:.7rem}
+ #receipt{min-height:380px}
+ .line{gap:11px}
+ .line img{width:46px;height:46px}
+ .line strong{font-size:1.02em}
+ .line small,.line output{font-size:.86em}
+ footer{gap:3px}
+}
+@media(max-width:390px){.line img{display:none}.quantity label{font-size:.9em}.tabs button{font-size:.8em}}
+</style>
+</head>
+<body>
+<div class="frame">
+<header><img src="/logo.png" alt="Sabor"><span>Menú de ejemplo</span></header>
+<main>
+<form id="menu">
+  <h1>¿Cuántos somos?</h1>
+  <p>Elige cuántas personas comerán los dos platos. Sabor ajustará cada receta por separado.</p>
+  <div class="line"><img src="/pan.svg" alt=""><div><strong>Pan con tomate</strong><small>200 g de tomate para 2</small></div><output id="bread"></output></div>
+  <div class="line"><img src="/cazuela.svg" alt=""><div><strong>Gazpacho</strong><small>800 g de tomate para 4</small></div><output id="soup"></output></div>
+  <div class="quantity">
+    <label for="count">Comensales</label>
+    <div class="counter">
+      <button type="button" id="minus" aria-label="Quitar una persona">−</button>
+      <input id="count" type="number" value="3" min="1" max="40" step="1" required>
+      <button type="button" id="plus" aria-label="Añadir una persona">+</button>
+    </div>
+  </div>
+  <button id="run">Probar el menú para 3</button>
+</form>
+<section id="receipt" aria-live="polite" aria-label="Resultados de la prueba">
+  <div id="intro">
+    <p class="eyebrow">Lista de la compra</p>
+    <h2>¿Cuánto tomate hace falta?</h2>
+    <p>Las dos recetas llevan tomate, pero el pan está pensado para dos y el gazpacho para cuatro.</p>
+    <p class="note">La prueba pide la compra dos veces. Primero falta el dato de raciones del gazpacho. Después se confirma que son cuatro.</p>
+  </div>
+  <p id="status" hidden></p>
+  <div id="results" hidden>
+    <div class="tabs">
+      <button id="before" aria-pressed="false">1. Falta un dato</button>
+      <button id="after" aria-pressed="false">2. Dato confirmado</button>
+    </div>
+    <div id="rejected">
+      <p class="eyebrow">Petición rechazada</p>
+      <h2 id="empty"></h2>
+      <p>El gazpacho dice «4 raciones», pero le falta el campo numérico. Sabor detuvo la compra antes de añadir ningún ingrediente.</p>
+      <p class="note">El cliente comprobó que la lista seguía vacía.</p>
+      <button class="next" id="reveal">Ver la compra corregida</button>
+    </div>
+    <div id="accepted" hidden>
+      <h2 id="title"></h2>
+      <ul id="items"></ul>
+      <p id="sum"></p>
+    </div>
+    <details><summary>Ver resultado en JSON</summary><pre id="report"></pre></details>
+  </div>
+</section>
+</main>
+<footer><span>Prueba local con MCP y SQLite temporal</span><span>Recetas ficticias · De 1 a 40 personas</span></footer>
+</div>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const count = byId('count');
+const format = new Intl.NumberFormat('es-ES', {useGrouping:'always'}).format;
+let data, busy = false, showedList = false;
+function controls() {
+  count.disabled = busy;
+  const valid = count.validity.valid;
+  const n = count.valueAsNumber;
+  byId('minus').disabled = busy || (valid && n <= 1);
+  byId('plus').disabled = busy || (valid && n >= 40);
+  byId('run').disabled = busy;
+  byId('run').textContent = busy ? 'Ejecutando la prueba…' : valid ? 'Probar el menú para ' + n : 'Probar el menú';
+}
+function reset() {
+  controls();
+  byId('results').hidden = byId('status').hidden = true;
+  byId('intro').hidden = false;
+  byId('bread').textContent = byId('soup').textContent = '';
+}
+function view(ok) {
+  byId('before').setAttribute('aria-pressed', String(!ok));
+  byId('after').setAttribute('aria-pressed', String(ok));
+  byId('rejected').hidden = ok;
+  byId('accepted').hidden = !ok;
+  byId('bread').textContent = ok ? '× ' + format(data.factores['pan-con-tomate']) : '';
+  byId('soup').textContent = ok ? '× ' + format(data.factores.gazpacho) : '';
+  showedList = ok;
+}
+function render() {
+  byId('title').textContent = 'Compra para ' + data.personas;
+  byId('empty').textContent = data.lineas_tras_rechazo + ' artículos';
+  byId('items').replaceChildren();
+  for (const line of data.lista) {
+    const [qty, unit, ...words] = line.split(' ');
+    const item = document.createElement('li');
+    const label = words.join(' ');
+    item.textContent = label[0].toUpperCase() + label.slice(1);
+    const value = document.createElement('b');
+    value.textContent = format(Number(qty)) + ' ' + unit;
+    item.append(value);
+    byId('items').append(item);
+  }
+  const bread = 200 * data.factores['pan-con-tomate'];
+  const soup = 800 * data.factores.gazpacho;
+  byId('sum').textContent = 'Tomate del menú · ' + format(bread) + ' g + ' + format(soup) + ' g = ' + format(bread + soup) + ' g';
+  byId('report').textContent = JSON.stringify(data, null, 2);
+  document.querySelector('details').open = false;
+  byId('status').hidden = true;
+  byId('results').hidden = false;
+  view(showedList);
+}
+byId('before').onclick = () => view(false);
+byId('after').onclick = byId('reveal').onclick = () => view(true);
+byId('minus').onclick = () => { count.stepDown(); reset(); };
+byId('plus').onclick = () => { count.stepUp(); reset(); };
+count.oninput = reset;
+byId('menu').onsubmit = async event => {
+  event.preventDefault();
+  if (busy || !count.validity.valid) return;
+  const n = count.valueAsNumber;
+  busy = true;
+  controls();
+  byId('intro').hidden = byId('results').hidden = true;
+  const message = byId('status');
+  message.hidden = false;
+  message.textContent = 'Sabor está comprobando las dos peticiones en una lista temporal…';
+  try {
+    const response = await fetch('/probar/' + n, {method:'POST', headers:{'X-Sabor-Demo':'1'}});
+    if (!response.ok) throw new Error();
+    data = await response.json();
+    if (data.personas !== n) throw new Error();
+    render();
+  } catch {
+    message.textContent = 'No se pudo completar la prueba. Comprueba que la terminal sigue abierta y vuelve a intentarlo.';
+  } finally {
+    busy = false;
+    controls();
+    if (matchMedia('(max-width:850px)').matches) byId('receipt').scrollIntoView({block:'start'});
+  }
+};
+</script>
+</body>
+</html>
