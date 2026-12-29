@@ -1,17 +1,34 @@
 """Public example over stdio, without requiring the user's Sabor instance."""
 import asyncio
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 import subprocess
 import sys
 from types import SimpleNamespace
 import unittest
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 
 from scripts import demo_raciones
 
 
 class DemoTests(unittest.TestCase):
+    def test_console_matches_names_to_factors_when_mcp_reverses_recipes(self):
+        call = demo_raciones.llamar
+
+        async def reversed_recipes(client, tool, **kwargs):
+            result = await call(client, tool, **kwargs)
+            if tool == "add_to_shopping_list" and result["ok"]:
+                result["data"]["recipes"].reverse()
+            return result
+
+        output = StringIO()
+        with (patch.object(demo_raciones, "llamar", reversed_recipes),
+              patch.object(sys, "argv", ["demo_raciones.py"]), redirect_stdout(output)):
+            demo_raciones.main()
+        self.assertRegex(output.getvalue(), r"Pan con tomate +3 / 2 = 1,5\n +Gazpacho +3 / 4 = 0,75")
+
     def test_old_server_is_detected_before_writes(self):
         old = SimpleNamespace(name="add_to_shopping_list", inputSchema={"properties": {}})
         client = AsyncMock()

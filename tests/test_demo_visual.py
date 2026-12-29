@@ -1,4 +1,4 @@
-"""Exercise the local demo's HTTP parser in memory, without a port or an MCP process."""
+"""Exercise the local demo's HTTP parser in memory without opening a port."""
 from io import BytesIO
 import json
 from types import SimpleNamespace
@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from scripts import demo_visual as demo
+from scripts.demo_raciones import ejecutar
 
 
 class DemoVisualTests(unittest.TestCase):
@@ -47,12 +48,24 @@ class DemoVisualTests(unittest.TestCase):
             self.assertEqual(self.request("/probar/3", extra=header + "\r\n")[0], 400)
         self.run_demo.assert_not_called()
 
-    def test_valid_counts_return_the_unmodified_result(self):
-        for n in (1, 3, 10, 39, 40):
-            self.run_demo.return_value = {"personas": n, "lista": ["limón"]}
+    def test_valid_counts_reach_the_demo(self):
+        for n in (1, 10, 39, 40):
+            self.run_demo.return_value = {"personas": n}
             status, body = self.request(f"/probar/{n}", extra="Content-Length: 0\r\n")
             self.run_demo.assert_awaited_with(n)
             self.assertEqual((status, json.loads(body)), (200, self.run_demo.return_value))
+
+    def test_three_people_over_http_with_real_mcp_and_temporary_sqlite(self):
+        self.run_demo.side_effect = ejecutar
+        status, body = self.request("/probar/3")
+        self.assertEqual(status, 200)
+        report = json.loads(body)
+        self.assertEqual(report["personas"], 3)
+        self.assertEqual(report["rechazo"], "invalid_argument")
+        self.assertEqual(report["lineas_tras_rechazo"], 0)
+        self.assertEqual(report["factores"], {"pan-con-tomate": 1.5, "gazpacho": 0.75})
+        self.assertCountEqual(report["lista"], ["180 g pan", "900 g tomate", "90 g pepino",
+                                               "45 ml aceite de oliva"])
 
     def test_failure_does_not_expose_details(self):
         self.run_demo.side_effect = RuntimeError("private path")

@@ -66,7 +66,7 @@ La receta del pan aumenta y la del gazpacho disminuye. Un solo factor no puede h
 - El nuevo modo admite una selección de recetas o un intervalo de fechas. Cuenta las repeticiones e informa de las entradas de calendario que solo contienen texto.
 - El objetivo es un entero positivo. Las raciones originales proceden de `recipeServings`. Inferirlas de texto libre podría confundir raciones con unidades, bandejas o piezas.
 - Todos los factores deben ser mayores que cero y como máximo 20. Si una receta incumple estas condiciones, se rechaza el conjunto antes de enviarlo al almacén. Para 41 personas el pan necesitaría un factor de 20,5. El máximo de 40 de la demo depende de estas dos recetas.
-- Con `target_servings`, se omiten los artículos libres y se deja `servings_multiplier` en 1. Sin el parámetro nuevo se mantiene el funcionamiento anterior. El ejemplo comprueba el esquema MCP antes de escribir para detectar servidores antiguos.
+- Si usas `target_servings`, omite `items` y deja `servings_multiplier` en 1. Sabor rechaza toda la petición si incluyes `items` o indicas un multiplicador distinto de 1. Sin el parámetro nuevo se mantiene el funcionamiento anterior. El ejemplo comprueba el esquema MCP antes de escribir para detectar servidores antiguos.
 - Las cantidades son proporcionales. La prueba no redondea a envases comerciales ni comprueba transacciones ante fallos de servicios externos.
 
 ## Arquitectura
