@@ -5,6 +5,7 @@ Máster de Desarrollo con IA, BIG school.
 Sabor permite que el agente de IA que ya usas busque recetas, planifique la semana y prepare la lista de la compra. El agente entiende la petición; Sabor guarda los datos, hace las cuentas y pide confirmación antes de los cambios delicados.
 
 - [Diapositivas en PDF](presentacion.pdf) y [en PowerPoint](presentacion.pptx)
+- [Demo en ChatGPT](demo-chatgpt.mp4): vídeo de 1:32 con un recetario real. Las esperas están aceleradas y se indica en pantalla.
 - [Demo ejecutable](../../examples/demo/demo.py)
 - [Web del proyecto](https://sabor.jmoreno-dev.tech)
 - Vídeo: pendiente de publicar
@@ -31,6 +32,8 @@ Medido el 30 de diciembre de 2026 sobre el commit `3229a18`, en local y sin base
 
 ## El papel de la IA
 
+Desarrollo con el agente Pi y gentle-shell, la herramienta de Alan Buscaglia, profesor del máster. En Sabor, la IA aparece de tres formas:
+
 1. **En el producto.** Sabor es un servidor MCP: cualquier agente compatible puede usar sus herramientas. No incluye ningún modelo ni envía recetas a proveedores de IA.
 2. **En las instrucciones.** Las [skills](../../skills/) enseñan al agente a instalar Sabor, importar recetas y usar la despensa.
 3. **En la revisión.** CodeRabbit comenta los cambios, pero no puede bloquearlos ni aprobarlos: [así está configurado](../../.coderabbit.yaml). La decisión final es de una persona.
@@ -44,6 +47,7 @@ Medido el 30 de diciembre de 2026 sobre el commit `3229a18`, en local y sin base
 
 ## Límites conocidos
 
+- Con Mealie y la nutrición activada, una receta con ingredientes mal estructurados no se puede enlazar al menú. En el vídeo se guarda solo el nombre del plato.
 - Al ajustar raciones, los ingredientes sin una unidad reconocida mantienen la cantidad original. En la demo ocurre con «2 zanahorias» y «2 cucharadas de aceite de oliva», y aparecen marcados.
 - El transporte HTTP no tiene autenticación. Debe quedarse en el propio equipo o detrás de un acceso protegido.
 - Sin Mealie no hay interfaz web para explorar las recetas: todo pasa por el agente.
