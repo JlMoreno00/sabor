@@ -5,7 +5,7 @@ Máster de Desarrollo con IA, BIG school.
 Sabor permite que el agente de IA que ya usas busque recetas, planifique la semana y prepare la lista de la compra. El agente entiende la petición; Sabor guarda los datos, hace las cuentas y pide confirmación antes de los cambios delicados.
 
 - [Diapositivas en PDF](presentacion.pdf) y [en PowerPoint](presentacion.pptx)
-- [Demo en ChatGPT](demo-chatgpt.mp4): vídeo de 1:32 con un recetario real. Las esperas están aceleradas y se indica en pantalla.
+- [Demo en ChatGPT](demo-chatgpt.mp4): vídeo de 1:36 con un recetario real. Las esperas están aceleradas y se indica en pantalla.
 - [Demo ejecutable](../../examples/demo/demo.py)
 - [Web del proyecto](https://sabor.jmoreno-dev.tech)
 - Vídeo: pendiente de publicar
