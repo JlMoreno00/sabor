@@ -64,6 +64,56 @@ También en Docker: `ghcr.io/jlmoreno00/sabor`
 
 Versión 0.5.0, en PyPI y en el registro oficial de MCP.
 
+## Por dentro
+
+**Funcionalidades principales**
+
+- Recetas: crear, buscar, editar e importar desde webs y vídeos.
+- Menú semanal: añadir, consultar y vaciar comidas, con vista previa antes de vaciar.
+- Lista de la compra: sale de un menú o de recetas sueltas, ajusta raciones y descuenta lo que ya hay en la despensa.
+- Despensa: productos con cantidad y caducidad, y entrada desde el ticket del súper.
+- Extras opcionales: sincronización con Bring!, precios de Mercadona y nutrición con Mealie.
+
+**Stack:** Python 3.12, MCP (FastMCP) por stdio y HTTP, SQLite con FTS5, Postgres/Supabase opcional, Docker, pytest, Ruff y GitHub Actions.
+
+**Ejecutar desde el código.** Hacen falta Git y [uv](https://docs.astral.sh/uv/). La demo usa datos ficticios y una base temporal; no pide cuentas ni claves:
+
+```sh
+git clone https://github.com/JlMoreno00/sabor.git
+cd sabor
+uv run --python 3.12 python examples/demo/demo.py
+```
+
+Tests: `uv run --python 3.12 --with pytest python -m pytest -q`
+
+**Estructura**
+
+```text
+sabor/          servidor MCP
+  core/         configuración, registro de herramientas y errores
+  tools/        recetas, menú, lista de la compra y despensa
+  importing/    importación desde webs y vídeos
+  store/        almacenes: SQLite, Postgres y Mealie
+  pantry/       despensa
+  pricing/      precios
+  sync/         sincronización con Bring!
+nutrition/      cálculo nutricional
+skills/         instrucciones para el agente
+examples/demo/  demo de principio a fin
+tests/          tests automáticos
+docs/           documentación, marca y entrega del TFM
+```
+
+**Despliegue:** [web](https://sabor.jmoreno-dev.tech), [PyPI](https://pypi.org/project/sabor-mcp/) y `ghcr.io/jlmoreno00/sabor`. Sabor se ejecuta en el equipo de cada persona y no tiene inicio de sesión, así que no hay usuario de prueba.
+
+## Trabajo Fin de Máster
+
+Sabor es mi TFM del Máster de Desarrollo con IA de BIG school.
+
+- [Diapositivas (PDF)](https://github.com/JlMoreno00/sabor/blob/main/docs/tfm/presentacion.pdf)
+- [Criterios, proceso y límites](https://github.com/JlMoreno00/sabor/blob/main/docs/tfm/README.md)
+- Vídeo: pendiente de publicar
+
 ## Documentación
 
 - [Instalación](https://github.com/JlMoreno00/sabor/blob/main/docs/install.es.md)
