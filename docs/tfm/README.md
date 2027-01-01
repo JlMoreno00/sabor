@@ -8,7 +8,7 @@ Sabor permite que el agente de IA que ya usas busque recetas, planifique la sema
 - [Demo en ChatGPT](demo-chatgpt.mp4): vídeo de 2:36 con un recetario real. Las esperas están aceleradas y se indica en pantalla.
 - [Demo ejecutable](../../examples/demo/demo.py)
 - [Web del proyecto](https://sabor.jmoreno-dev.tech)
-- Vídeo: pendiente de publicar
+- [Vídeo de presentación (4:40)](https://youtu.be/0JAi6GKPpNg)
 
 ## Dónde ver cada criterio
 

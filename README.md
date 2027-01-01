@@ -115,7 +115,7 @@ Sabor is my final project for BIG school's Máster de Desarrollo con IA.
 - [Slides (PDF, Spanish)](https://github.com/JlMoreno00/sabor/blob/main/docs/tfm/presentacion.pdf)
 - [Demo in ChatGPT (2:36 video, Spanish)](https://github.com/JlMoreno00/sabor/blob/main/docs/tfm/demo-chatgpt.mp4)
 - [Criteria, process and limits (Spanish)](https://github.com/JlMoreno00/sabor/blob/main/docs/tfm/README.md)
-- Video: not published yet
+- [Presentation video (4:40, Spanish)](https://youtu.be/0JAi6GKPpNg)
 
 ## Documentation
 

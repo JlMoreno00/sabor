@@ -113,7 +113,7 @@ Sabor es mi TFM del Máster de Desarrollo con IA de BIG school.
 - [Diapositivas (PDF)](https://github.com/JlMoreno00/sabor/blob/main/docs/tfm/presentacion.pdf)
 - [Demo en ChatGPT (vídeo de 2:36)](https://github.com/JlMoreno00/sabor/blob/main/docs/tfm/demo-chatgpt.mp4)
 - [Criterios, proceso y límites](https://github.com/JlMoreno00/sabor/blob/main/docs/tfm/README.md)
-- Vídeo: pendiente de publicar
+- [Vídeo de presentación (4:40)](https://youtu.be/0JAi6GKPpNg)
 
 ## Documentación
 
