@@ -66,6 +66,57 @@ Also on Docker: `ghcr.io/jlmoreno00/sabor`
 
 Version 0.5.0, on PyPI and in the official MCP registry.
 
+## Under the hood
+
+**Main features**
+
+- Recipes: create, search, edit and import from websites and videos.
+- Weekly menu: add, read and clear meals, with a preview before clearing.
+- Shopping list: built from a menu or single recipes, scaled to servings, minus what the pantry already covers.
+- Pantry: items with amount and expiry date, filled from a supermarket receipt.
+- Optional extras: Bring! sync, Mercadona prices and nutrition with Mealie.
+
+**Stack:** Python 3.12, MCP (FastMCP) over stdio and HTTP, SQLite with FTS5, optional Postgres/Supabase, Docker, pytest, Ruff and GitHub Actions.
+
+**Run from source.** You need Git and [uv](https://docs.astral.sh/uv/). The demo uses made-up data and a temporary database; no accounts or keys:
+
+```sh
+git clone https://github.com/JlMoreno00/sabor.git
+cd sabor
+uv run --python 3.12 python examples/demo/demo.py
+```
+
+Tests: `uv run --python 3.12 --with pytest python -m pytest -q`
+
+**Structure**
+
+```text
+sabor/          MCP server
+  core/         settings, tool registry and errors
+  tools/        recipes, menu, shopping list and pantry
+  importing/    import from websites and videos
+  store/        storage: SQLite, Postgres and Mealie
+  pantry/       pantry
+  pricing/      prices
+  sync/         Bring! sync
+nutrition/      nutrition calculation
+skills/         instructions for the agent
+examples/demo/  end-to-end demo
+tests/          automated tests
+docs/           documentation, brand and master's thesis files
+```
+
+**Deployment:** [website](https://sabor.jmoreno-dev.tech), [PyPI](https://pypi.org/project/sabor-mcp/) and `ghcr.io/jlmoreno00/sabor`. Sabor runs on each person's own computer and has no login, so there is no test user.
+
+## Master's final project (TFM)
+
+Sabor is my final project for BIG school's Máster de Desarrollo con IA.
+
+- [Slides (PDF, Spanish)](https://github.com/JlMoreno00/sabor/blob/main/docs/tfm/presentacion.pdf)
+- [Demo in ChatGPT (2:36 video, Spanish)](https://github.com/JlMoreno00/sabor/blob/main/docs/tfm/demo-chatgpt.mp4)
+- [Criteria, process and limits (Spanish)](https://github.com/JlMoreno00/sabor/blob/main/docs/tfm/README.md)
+- [Presentation video (4:40, Spanish)](https://youtu.be/0JAi6GKPpNg)
+
 ## Documentation
 
 - [Install](https://github.com/JlMoreno00/sabor/blob/main/docs/install.md)
